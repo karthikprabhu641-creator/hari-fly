@@ -60,11 +60,33 @@ export const GAMEPLAY_SONGS = Object.entries(songFiles)
     return a.name.localeCompare(b.name);
   });
 
-export const GAME_OVER_SONGS = [
-  {
-    id: 'out-song',
-    name: 'Out Music',
-    artist: 'Game Over',
-    src: `${import.meta.env.BASE_URL}assets/audio/out.mp3.mpeg`,
-  },
-];
+const gameOverFiles = import.meta.glob('../../out music/*.{mp3,mpeg}', {
+  eager: true,
+  import: 'default',
+  query: '?url',
+});
+
+function formatGameOverName(fileName) {
+  if (fileName === 'out') return 'Out Music';
+  return fileName
+    .replace(/[-_]+/g, ' ')
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+export const GAME_OVER_SONGS = Object.entries(gameOverFiles)
+  .map(([path, src]) => {
+    const fileName = path.split('/').pop()
+      .replace(/\.(?:mp3\.mpeg|mp3|mpeg)$/i, '')
+      .trim();
+    const id = fileName.toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+
+    return {
+      id: `game-over-${id}`,
+      name: formatGameOverName(fileName),
+      artist: 'Game Over',
+      src,
+    };
+  })
+  .sort((a, b) => a.name.localeCompare(b.name));
