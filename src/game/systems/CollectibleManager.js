@@ -37,6 +37,13 @@ export class CollectibleManager {
     return { active: false, type: null, x: 0, y: 0, radius: 0, pulse: 0 };
   }
 
+  getAvailableCollectible() {
+    for (let i = 0; i < this.pool.length; i++) {
+      if (!this.pool[i].active) return this.pool[i];
+    }
+    return null;
+  }
+
   onObstacleSpawned(obstacle) {
     this.pipesSeen += 1;
     const isKeyPipe = this.pipesSeen % GAME_CONFIG.CURRENCY.KEY_EVERY_PIPES === 0;
@@ -47,7 +54,7 @@ export class CollectibleManager {
         : null;
     if (!type) return;
 
-    const collectible = this.pool.find((item) => !item.active);
+    const collectible = this.getAvailableCollectible();
     if (!collectible) return;
 
     collectible.active = true;
@@ -159,10 +166,10 @@ export class CollectibleManager {
   }
 
   reset() {
-    this.pool.forEach((collectible) => {
-      collectible.active = false;
-      collectible.type = null;
-    });
+    for (let i = 0; i < this.pool.length; i++) {
+      this.pool[i].active = false;
+      this.pool[i].type = null;
+    }
   }
 
   startNewRun() {

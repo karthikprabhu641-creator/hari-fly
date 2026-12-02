@@ -25,6 +25,12 @@ const POWER_UP_LABELS = {
   [POWER_UP_TYPES.SCORE_MULTIPLIER]: '2X',
 };
 
+const POWER_UP_TYPES_LIST = [
+  POWER_UP_TYPES.SHIELD,
+  POWER_UP_TYPES.SLOW_MOTION,
+  POWER_UP_TYPES.SCORE_MULTIPLIER,
+];
+
 export class PowerUpManager {
   constructor(options = {}) {
     this.viewportWidth = options.viewportWidth || GAME_CONFIG.VIEWPORT.WIDTH;
@@ -55,6 +61,13 @@ export class PowerUpManager {
     };
   }
 
+  getAvailablePowerUp() {
+    for (let i = 0; i < this.pool.length; i++) {
+      if (!this.pool[i].active) return this.pool[i];
+    }
+    return null;
+  }
+
   onObstaclePassed(playerX, obstacle) {
     this.obstaclesSinceSpawn += 1;
     if (this.obstaclesSinceSpawn < GAME_CONFIG.POWERUPS.SPAWN_EVERY_OBSTACLES) return;
@@ -65,7 +78,7 @@ export class PowerUpManager {
   }
 
   spawn(playerX, obstacle) {
-    const powerUp = this.pool.find((item) => !item.active);
+    const powerUp = this.getAvailablePowerUp();
     if (!powerUp) return;
 
     powerUp.active = true;
@@ -90,8 +103,9 @@ export class PowerUpManager {
   }
 
   getRandomType() {
-    const types = Object.values(POWER_UP_TYPES);
-    return types[Math.floor(Math.random() * types.length)];
+    return POWER_UP_TYPES_LIST[
+      Math.floor(Math.random() * POWER_UP_TYPES_LIST.length)
+    ];
   }
 
   update(gameplayDt, realDt, player, obstacleSpeed = GAME_CONFIG.OBSTACLES.SPEED) {
@@ -206,8 +220,9 @@ export class PowerUpManager {
   }
 
   render(ctx) {
-    this.pool.forEach((powerUp) => {
-      if (!powerUp.active) return;
+    for (let i = 0; i < this.pool.length; i++) {
+      const powerUp = this.pool[i];
+      if (!powerUp.active) continue;
       const color = POWER_UP_COLORS[powerUp.type];
       const radius = powerUp.radius + Math.sin(powerUp.pulse) * 1.5;
 
@@ -231,7 +246,7 @@ export class PowerUpManager {
       ctx.textBaseline = 'middle';
       ctx.fillText(POWER_UP_LABELS[powerUp.type], powerUp.x, powerUp.y);
       ctx.restore();
-    });
+    }
   }
 
   renderPlayerEffects(ctx, player) {
@@ -262,10 +277,10 @@ export class PowerUpManager {
   }
 
   reset() {
-    this.pool.forEach((powerUp) => {
-      powerUp.active = false;
-      powerUp.type = null;
-    });
+    for (let i = 0; i < this.pool.length; i++) {
+      this.pool[i].active = false;
+      this.pool[i].type = null;
+    }
     this.obstaclesSinceSpawn = 0;
     this.activeShield = false;
     this.slowMotionRemaining = 0;

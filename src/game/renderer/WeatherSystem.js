@@ -216,9 +216,10 @@ export class WeatherSystem {
     this.gustTimer = 7 + Math.random() * 5;
     this.gustRemaining = 0;
     this.gustStrength = 0;
-    this.rainDrops.forEach((drop) => {
+    for (let i = 0; i < this.rainDrops.length; i++) {
+      const drop = this.rainDrops[i];
       drop.x = randomRange(-this.width * 0.1, this.width);
       drop.y = randomRange(0, this.groundY);
-    });
+    }
   }
 }

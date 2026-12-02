@@ -41,7 +41,7 @@ export default defineConfig({
       workbox: {
         clientsClaim: true,
         skipWaiting: true,
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,jpg,jpeg}'],
+        globPatterns: ['**/*.{js,css,html,ico}'],
         runtimeCaching: [
           {
             urlPattern: /\.(?:mp3|mpeg|ogg|wav)$/i,

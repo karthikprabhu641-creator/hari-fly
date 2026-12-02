@@ -30,6 +30,9 @@ export function AssetDownloadScreen({ onComplete }) {
     setIsRetrying(true);
 
     preloadGameAssets(setProgress)
+      .then(() => {
+        onComplete();
+      })
       .catch(() => {
         setHasFailed(true);
       })

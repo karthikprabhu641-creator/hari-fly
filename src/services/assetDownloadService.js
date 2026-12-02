@@ -1,23 +1,18 @@
 import { ASSET_MANIFEST } from '../config/assetManifest';
-import { GAME_OVER_SONGS } from '../config/audioConfig';
+import { getMap, getSelectedMapId } from '../config/mapConfig';
+import { getSelectedSkin, getSkinImage, SKINS } from './localProgressService';
 
-const bundledAssets = import.meta.glob([
-  '../../image/*.{png,jpg,jpeg,webp,svg}',
-  '../../bird skins/*.{png,jpg,jpeg,webp,svg}',
-  '../../music/*.{mp3,mpeg,ogg,wav}',
-  '../../out music/*.{mp3,mpeg,ogg,wav}',
-  '../../game over card/*.{png,jpg,jpeg,webp,svg}',
-  '../assets/**/*.{png,jpg,jpeg,webp,svg,mp3,mpeg,ogg,wav}',
-], {
-  eager: true,
-  import: 'default',
-  query: '?url',
-});
+const selectedSkinId = getSelectedSkin();
+const selectedSkin = SKINS.find((skin) => skin.id === selectedSkinId) || SKINS[0];
+const selectedMap = getMap(getSelectedMapId());
 
 export const GAME_ASSETS = Array.from(new Set([
-  ...Object.values(bundledAssets),
-  ...Object.values(ASSET_MANIFEST.audio).map((asset) => asset.src),
-  ...GAME_OVER_SONGS.map((track) => track.src),
+  ...Object.values(ASSET_MANIFEST.images)
+    .map((asset) => asset.src)
+    .filter((src) => typeof src === 'string' && src.length > 0),
+  getSkinImage(selectedSkin),
+  selectedMap?.photo,
+  selectedMap?.preview,
 ])).filter((src) => typeof src === 'string' && src.length > 0);
 
 let downloadPromise = null;
