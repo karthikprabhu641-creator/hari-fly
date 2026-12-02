@@ -30,6 +30,20 @@ export class ObstacleManager {
     return this.pool.filter((obs) => obs.active);
   }
 
+  setViewportWidth(width) {
+    this.viewportWidth = width;
+  }
+
+  shiftActiveObstacles(deltaX) {
+    if (!deltaX) return;
+    for (let i = 0; i < this.poolSize; i++) {
+      const obstacle = this.pool[i];
+      if (!obstacle.active) continue;
+      obstacle.x += deltaX;
+      obstacle.updateHitboxes();
+    }
+  }
+
   getAvailableObstacle() {
     for (let i = 0; i < this.poolSize; i++) {
       if (!this.pool[i].active) {

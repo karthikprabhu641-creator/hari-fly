@@ -32,20 +32,20 @@ import { isMobileDevice, isFullscreen, requestFullscreen } from '../../utils/dev
 import { showToast } from '../../utils/toast';
 import { vibrate } from '../../utils/haptics';
 import { getSelectedSkin, getSkinImage, SKINS, updateMissions } from '../../services/localProgressService';
-import {
-  getGraphicsSettings,
-  subscribeGraphicsSettings,
-} from '../../config/graphicsConfig';
+
+function getLogicalWidth(width, height) {
+  if (width > height && height > 0) {
+    return Math.round(GAME_CONFIG.VIEWPORT.HEIGHT * width / height);
+  }
+  return GAME_CONFIG.VIEWPORT.WIDTH;
+}
 
 export class GameEngine {
   constructor() {
-    const isDesktopLandscape =
-      typeof window !== 'undefined' &&
-      window.innerWidth >= 900 &&
-      window.innerWidth > window.innerHeight;
-    this.logicalWidth = isDesktopLandscape
-      ? Math.round(GAME_CONFIG.VIEWPORT.HEIGHT * 1.5)
-      : GAME_CONFIG.VIEWPORT.WIDTH;
+    const initialWidth = typeof window !== 'undefined' ? window.innerWidth : GAME_CONFIG.VIEWPORT.WIDTH;
+    const initialHeight = typeof window !== 'undefined' ? window.innerHeight : GAME_CONFIG.VIEWPORT.HEIGHT;
+    const isLandscape = initialWidth > initialHeight;
+    this.logicalWidth = getLogicalWidth(initialWidth, initialHeight);
     this.canvas = null;
     this.viewport = null;
     this.loop = null;
@@ -68,7 +68,7 @@ export class GameEngine {
     this.continuesUsed = 0;
 
     this.player = new Player({
-      startX: isDesktopLandscape
+      startX: isLandscape
         ? this.logicalWidth * 0.22
         : GAME_CONFIG.PLAYER.START_X,
     });
@@ -99,23 +99,6 @@ export class GameEngine {
     this.initialized = false;
     this.destroyed = false;
     this.eventListenersSetup = false;
-    this.graphicsSettings = getGraphicsSettings();
-    this.unsubscribeGraphics = subscribeGraphicsSettings((settings) => {
-      this.applyGraphicsSettings(settings);
-    });
-    this.applyGraphicsSettings(this.graphicsSettings);
-  }
-
-  applyGraphicsSettings(settings) {
-    this.graphicsSettings = settings;
-    if (this.viewport) this.viewport.setMaxDpr(settings.maxDpr);
-    if (this.viewport && this.viewport.containerWidth > 0) {
-      this.resize(this.viewport.containerWidth, this.viewport.containerHeight);
-    }
-    if (this.playerRenderer) this.playerRenderer.setShadowsEnabled(settings.shadowsEnabled);
-    if (this.playerRenderer) this.playerRenderer.setHighDetailEnabled(settings.highDetailEnabled);
-    if (this.particleSystem) this.particleSystem.setQualityScale(settings.particleScale);
-    if (this.weatherSystem) this.weatherSystem.setEnabled(settings.weatherEnabled);
   }
 
   /**
@@ -126,7 +109,6 @@ export class GameEngine {
 
     this.canvas = canvas;
     this.viewport = new Viewport(canvas, this.logicalWidth);
-    this.viewport.setMaxDpr(this.graphicsSettings.maxDpr);
     this.canvasRenderer = new CanvasRenderer(
       this.viewport,
       this.playerRenderer,
@@ -550,6 +532,31 @@ export class GameEngine {
   }
 
   resize(width, height) {
+    if (width <= 0 || height <= 0) return;
+
+    const nextLogicalWidth = getLogicalWidth(width, height);
+    if (nextLogicalWidth !== this.logicalWidth) {
+      const previousPlayerX = this.player.x;
+      const nextPlayerX = width > height
+        ? nextLogicalWidth * 0.22
+        : GAME_CONFIG.PLAYER.START_X;
+      const playerShift = nextPlayerX - previousPlayerX;
+
+      this.logicalWidth = nextLogicalWidth;
+      this.player.startX = nextPlayerX;
+      this.player.x = nextPlayerX;
+      this.player.hitbox.update(this.player.x, this.player.y);
+
+      this.obstacleManager.setViewportWidth(nextLogicalWidth);
+      this.obstacleManager.shiftActiveObstacles(playerShift);
+      this.powerUpManager.viewportWidth = nextLogicalWidth;
+      this.powerUpManager.shiftActivePowerUps(playerShift);
+      this.collectibleManager.shiftActiveCollectibles(playerShift);
+      this.parallaxBg.setWidth(nextLogicalWidth);
+      this.weatherSystem.setWidth(nextLogicalWidth);
+      if (this.viewport) this.viewport.logicalWidth = nextLogicalWidth;
+    }
+
     if (this.viewport) {
       this.viewport.resize(width, height);
     }
@@ -618,10 +625,6 @@ export class GameEngine {
       this.gameOverUiTimer = null;
     }
     this.detachCanvas();
-    if (this.unsubscribeGraphics) {
-      this.unsubscribeGraphics();
-      this.unsubscribeGraphics = null;
-    }
     audioManager.pauseMusic();
     this.unsubscribers.splice(0).forEach((unsub) => unsub());
     this.uiListeners.clear();

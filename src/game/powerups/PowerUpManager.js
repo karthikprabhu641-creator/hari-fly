@@ -68,6 +68,13 @@ export class PowerUpManager {
     return null;
   }
 
+  shiftActivePowerUps(deltaX) {
+    if (!deltaX) return;
+    for (let i = 0; i < this.pool.length; i++) {
+      if (this.pool[i].active) this.pool[i].x += deltaX;
+    }
+  }
+
   onObstaclePassed(playerX, obstacle) {
     this.obstaclesSinceSpawn += 1;
     if (this.obstaclesSinceSpawn < GAME_CONFIG.POWERUPS.SPAWN_EVERY_OBSTACLES) return;

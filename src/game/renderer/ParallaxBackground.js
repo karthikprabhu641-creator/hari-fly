@@ -13,6 +13,22 @@ import { DEFAULT_MAP_ID, getMap } from '../../config/mapConfig';
 import { AmbientLifeRenderer } from './AmbientLifeRenderer';
 import { assetManager } from '../../assets/AssetManager';
 
+const CLOUD_TEMPLATES = [
+  { x: 40, y: 110, w: 80, h: 28, speed: 0.72 },
+  { x: 190, y: 70, w: 110, h: 36, speed: 1 },
+  { x: 330, y: 140, w: 75, h: 24, speed: 1.28 },
+];
+
+const STAR_TEMPLATES = [
+  { x: 34, y: 78, r: 1.2 },
+  { x: 86, y: 142, r: 0.9 },
+  { x: 145, y: 62, r: 1.1 },
+  { x: 207, y: 118, r: 0.8 },
+  { x: 258, y: 50, r: 1.3 },
+  { x: 342, y: 92, r: 1 },
+  { x: 370, y: 164, r: 0.8 },
+];
+
 export class ParallaxBackground {
   constructor(options = {}) {
     this.width = options.width || GAME_CONFIG.VIEWPORT.WIDTH;
@@ -35,29 +51,29 @@ export class ParallaxBackground {
     this._moonHaloGrad = null;
     this._moonBodyGrad = null;
 
-    // Distant cloud definitions
-    const cloudTemplates = [
-      { x: 40, y: 110, w: 80, h: 28, speed: 0.72 },
-      { x: 190, y: 70, w: 110, h: 36, speed: 1 },
-      { x: 330, y: 140, w: 75, h: 24, speed: 1.28 },
-    ];
+    this.clouds = [];
+    this.stars = [];
+    this.setWidth(this.width);
+  }
 
-    const starTemplates = [
-      { x: 34, y: 78, r: 1.2 },
-      { x: 86, y: 142, r: 0.9 },
-      { x: 145, y: 62, r: 1.1 },
-      { x: 207, y: 118, r: 0.8 },
-      { x: 258, y: 50, r: 1.3 },
-      { x: 342, y: 92, r: 1 },
-      { x: 370, y: 164, r: 0.8 },
-    ];
-    const repeats = Math.ceil(this.width / GAME_CONFIG.VIEWPORT.WIDTH);
+  setWidth(width) {
+    if (!Number.isFinite(width) || width <= 0 || width === this.width && this.clouds.length) return;
+    this.width = width;
+    this._moonHaloGrad = null;
+    this._moonBodyGrad = null;
+    const repeats = Math.ceil(width / GAME_CONFIG.VIEWPORT.WIDTH);
     this.clouds = [];
     this.stars = [];
     for (let repeat = 0; repeat < repeats; repeat++) {
       const offset = repeat * GAME_CONFIG.VIEWPORT.WIDTH;
-      this.clouds.push(...cloudTemplates.map((cloud) => ({ ...cloud, x: cloud.x + offset })));
-      this.stars.push(...starTemplates.map((star) => ({ ...star, x: star.x + offset })));
+      for (let i = 0; i < CLOUD_TEMPLATES.length; i++) {
+        const cloud = CLOUD_TEMPLATES[i];
+        this.clouds.push({ ...cloud, x: cloud.x + offset });
+      }
+      for (let i = 0; i < STAR_TEMPLATES.length; i++) {
+        const star = STAR_TEMPLATES[i];
+        this.stars.push({ ...star, x: star.x + offset });
+      }
     }
   }
 

@@ -9,27 +9,8 @@ import React from 'react';
 import { useAudio } from '../hooks/useAudio';
 import { audioManager } from '../audio/AudioManager';
 import { ClayIcon } from './ClayIcon';
-import {
-  getGraphicsSettings,
-  GRAPHICS_PRESETS,
-  setGraphicsPreset,
-  updateGraphicsSettings,
-} from '../config/graphicsConfig';
 
 export function AudioSettingsModal({ onClose }) {
-  const [graphicsSettings, setGraphicsSettings] = React.useState(() => getGraphicsSettings());
-
-  const handleGraphicsPreset = (presetId) => {
-    setGraphicsSettings(setGraphicsPreset(presetId));
-  };
-
-  const handleGraphicsToggle = (key) => {
-    setGraphicsSettings(updateGraphicsSettings({
-      preset: 'custom',
-      [key]: !graphicsSettings[key],
-    }));
-  };
-
   const {
     bgmVolume,
     sfxVolume,
@@ -76,48 +57,7 @@ export function AudioSettingsModal({ onClose }) {
         </button>
 
         <h2 className="settings-title">SETTINGS</h2>
-        <p className="settings-subtitle">Graphics & Audio</p>
-
-        <section className="settings-graphics" aria-label="Graphics settings">
-          <div className="settings-section-label">
-            <span>Graphics</span>
-            {graphicsSettings.preset === 'custom' && <small>CUSTOM</small>}
-          </div>
-          <div className="graphics-preset-grid">
-            {Object.values(GRAPHICS_PRESETS).map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                className={`graphics-preset-btn${graphicsSettings.preset === preset.id ? ' is-active' : ''}`}
-                onClick={() => handleGraphicsPreset(preset.id)}
-              >
-                <strong>{preset.label}</strong>
-                <small>{preset.description}</small>
-              </button>
-            ))}
-          </div>
-          <div className="settings-toggle-list graphics-toggle-list">
-            {[
-              ['Weather effects', 'weatherEnabled'],
-              ['Player shadows', 'shadowsEnabled'],
-              ['High detail', 'highDetailEnabled'],
-            ].map(([label, key]) => (
-              <button
-                key={key}
-                type="button"
-                role="switch"
-                aria-checked={graphicsSettings[key]}
-                className={`settings-toggle-row${graphicsSettings[key] ? ' is-enabled' : ''}`}
-                onClick={() => handleGraphicsToggle(key)}
-              >
-                <span>{label}</span>
-                <span className="settings-toggle-track" aria-hidden="true">
-                  <span className="settings-toggle-thumb" />
-                </span>
-              </button>
-            ))}
-          </div>
-        </section>
+        <p className="settings-subtitle">Sound & Music Settings</p>
 
         {/* Current Track Info */}
         {currentTrack && (

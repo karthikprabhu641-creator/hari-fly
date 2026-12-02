@@ -32,11 +32,21 @@ export class WeatherSystem {
     this.gustRemaining = 0;
     this.gustStrength = 0;
     this.fogGradient = null;
-    this.enabled = true;
   }
 
-  setEnabled(enabled) {
-    this.enabled = !!enabled;
+  setWidth(width) {
+    if (!Number.isFinite(width) || width <= 0 || width === this.width) return;
+    this.width = width;
+    for (let i = 0; i < this.rainDrops.length; i++) {
+      this.rainDrops[i].x = randomRange(0, width);
+    }
+    for (let i = 0; i < this.snowSlow.length; i++) {
+      this.snowSlow[i].x = randomRange(0, width);
+    }
+    for (let i = 0; i < this.snowFast.length; i++) {
+      this.snowFast[i].x = randomRange(0, width);
+    }
+    this.fogGradient = null;
   }
 
   createSnowflake(randomizeY = false) {
@@ -86,7 +96,6 @@ export class WeatherSystem {
   }
 
   update(dt) {
-    if (!this.enabled) return;
     if (this.gustRemaining > 0) {
       this.gustRemaining = Math.max(0, this.gustRemaining - dt);
       if (this.gustRemaining === 0) this.gustStrength = 0;
@@ -158,8 +167,6 @@ export class WeatherSystem {
   }
 
   render(ctx) {
-    if (!this.enabled) return;
-
     const rainAlpha = this.hasRain ? this.getRainAlpha() : 0;
     if (rainAlpha > 0) {
       ctx.save();

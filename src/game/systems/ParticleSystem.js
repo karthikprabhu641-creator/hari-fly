@@ -64,11 +64,6 @@ export class ParticleSystem {
     this.poolSize = GAME_CONFIG.VFX.PARTICLE_POOL_SIZE;
     this.pool = Array.from({ length: this.poolSize }, () => new Particle());
     this.fallbackEnabled = false;
-    this.qualityScale = 1;
-  }
-
-  setQualityScale(scale) {
-    this.qualityScale = Math.max(0.25, Math.min(1, Number(scale) || 1));
   }
 
   setFallbackEnabled(enabled) {
@@ -88,7 +83,7 @@ export class ParticleSystem {
    * Emit soft cloud puff when player flaps
    */
   emitFlapPuff(x, y) {
-    const count = Math.max(1, Math.round((this.fallbackEnabled ? 4 : 8) * this.qualityScale));
+    const count = this.fallbackEnabled ? 4 : 8;
     for (let i = 0; i < count; i++) {
       const p = this.getAvailableParticle();
       if (!p) break;
@@ -103,7 +98,7 @@ export class ParticleSystem {
    * Emit golden sparkles when scoring a point
    */
   emitScoreSparkles(x, y) {
-    const count = Math.max(1, Math.round((this.fallbackEnabled ? 6 : 12) * this.qualityScale));
+    const count = this.fallbackEnabled ? 6 : 12;
     const colors = ['#fde047', '#facc15', '#fbbf24', '#ffffff'];
     for (let i = 0; i < count; i++) {
       const p = this.getAvailableParticle();
@@ -122,7 +117,7 @@ export class ParticleSystem {
    * Emit fiery/red impact burst on collision
    */
   emitImpactBurst(x, y) {
-    const count = Math.max(1, Math.round((this.fallbackEnabled ? 8 : 16) * this.qualityScale));
+    const count = this.fallbackEnabled ? 8 : 16;
     const colors = ['#ef4444', '#f97316', '#fbbf24', '#ffffff'];
     for (let i = 0; i < count; i++) {
       const p = this.getAvailableParticle();

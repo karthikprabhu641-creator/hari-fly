@@ -44,6 +44,13 @@ export class CollectibleManager {
     return null;
   }
 
+  shiftActiveCollectibles(deltaX) {
+    if (!deltaX) return;
+    for (let i = 0; i < this.pool.length; i++) {
+      if (this.pool[i].active) this.pool[i].x += deltaX;
+    }
+  }
+
   onObstacleSpawned(obstacle) {
     this.pipesSeen += 1;
     const isKeyPipe = this.pipesSeen % GAME_CONFIG.CURRENCY.KEY_EVERY_PIPES === 0;

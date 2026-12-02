@@ -73,7 +73,7 @@ export class PlayerRenderer {
    * Render custom avatar image cleanly cropped into a sleek circular token
    */
   renderImageAvatar(ctx, image, radius) {
-    if (this.shadowsEnabled && this.highDetailEnabled) {
+    if (this.shadowsEnabled) {
       ctx.save();
       ctx.shadowColor = 'rgba(56, 189, 248, 0.55)';
       ctx.shadowBlur = 10;
@@ -85,8 +85,10 @@ export class PlayerRenderer {
       ctx.restore();
     }
 
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
-    ctx.lineWidth = 7;
+    ctx.strokeStyle = this.highDetailEnabled
+      ? 'rgba(56, 189, 248, 0.25)'
+      : 'rgba(56, 189, 248, 0.14)';
+    ctx.lineWidth = this.highDetailEnabled ? 7 : 4;
     ctx.beginPath();
     ctx.arc(0, 0, radius - 1, 0, Math.PI * 2);
     ctx.stroke();
@@ -114,6 +116,15 @@ export class PlayerRenderer {
       image,
       -drawWidth / 2, -drawHeight / 2, drawWidth, drawHeight
     );
+    if (this.highDetailEnabled) {
+      ctx.globalAlpha = 0.2;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius - 5, Math.PI * 1.08, Math.PI * 1.88);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
     ctx.restore();
   }
 
