@@ -32,6 +32,10 @@ import { isMobileDevice, isFullscreen, requestFullscreen } from '../../utils/dev
 import { showToast } from '../../utils/toast';
 import { vibrate } from '../../utils/haptics';
 import { getSelectedSkin, getSkinImage, SKINS, updateMissions } from '../../services/localProgressService';
+import {
+  getGraphicsSettings,
+  subscribeGraphicsSettings,
+} from '../../config/graphicsConfig';
 
 export class GameEngine {
   constructor() {
@@ -95,6 +99,23 @@ export class GameEngine {
     this.initialized = false;
     this.destroyed = false;
     this.eventListenersSetup = false;
+    this.graphicsSettings = getGraphicsSettings();
+    this.unsubscribeGraphics = subscribeGraphicsSettings((settings) => {
+      this.applyGraphicsSettings(settings);
+    });
+    this.applyGraphicsSettings(this.graphicsSettings);
+  }
+
+  applyGraphicsSettings(settings) {
+    this.graphicsSettings = settings;
+    if (this.viewport) this.viewport.setMaxDpr(settings.maxDpr);
+    if (this.viewport && this.viewport.containerWidth > 0) {
+      this.resize(this.viewport.containerWidth, this.viewport.containerHeight);
+    }
+    if (this.playerRenderer) this.playerRenderer.setShadowsEnabled(settings.shadowsEnabled);
+    if (this.playerRenderer) this.playerRenderer.setHighDetailEnabled(settings.highDetailEnabled);
+    if (this.particleSystem) this.particleSystem.setQualityScale(settings.particleScale);
+    if (this.weatherSystem) this.weatherSystem.setEnabled(settings.weatherEnabled);
   }
 
   /**
@@ -105,6 +126,7 @@ export class GameEngine {
 
     this.canvas = canvas;
     this.viewport = new Viewport(canvas, this.logicalWidth);
+    this.viewport.setMaxDpr(this.graphicsSettings.maxDpr);
     this.canvasRenderer = new CanvasRenderer(
       this.viewport,
       this.playerRenderer,
@@ -596,6 +618,10 @@ export class GameEngine {
       this.gameOverUiTimer = null;
     }
     this.detachCanvas();
+    if (this.unsubscribeGraphics) {
+      this.unsubscribeGraphics();
+      this.unsubscribeGraphics = null;
+    }
     audioManager.pauseMusic();
     this.unsubscribers.splice(0).forEach((unsub) => unsub());
     this.uiListeners.clear();

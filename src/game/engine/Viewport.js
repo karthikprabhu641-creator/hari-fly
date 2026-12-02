@@ -22,6 +22,11 @@ export class Viewport {
 
     this.containerWidth = 0;
     this.containerHeight = 0;
+    this.maxDpr = GAME_CONFIG.VIEWPORT.MAX_DPR;
+  }
+
+  setMaxDpr(maxDpr) {
+    this.maxDpr = Math.max(1, Math.min(2, Number(maxDpr) || 1));
   }
 
   resize(containerWidth, containerHeight) {
@@ -29,7 +34,7 @@ export class Viewport {
 
     this.containerWidth = containerWidth;
     this.containerHeight = containerHeight;
-    this.dpr = getDevicePixelRatio(GAME_CONFIG.VIEWPORT.MAX_DPR);
+    this.dpr = getDevicePixelRatio(this.maxDpr);
 
     // Uniform aspect ratio scaling (fit logical game box within screen)
     const scaleX = containerWidth / this.logicalWidth;

@@ -11,6 +11,16 @@ export class PlayerRenderer {
   constructor(options = {}) {
     this.assetId = options.assetId || 'player.default';
     this.debugHitbox = false;
+    this.shadowsEnabled = true;
+    this.highDetailEnabled = true;
+  }
+
+  setShadowsEnabled(enabled) {
+    this.shadowsEnabled = !!enabled;
+  }
+
+  setHighDetailEnabled(enabled) {
+    this.highDetailEnabled = !!enabled;
   }
 
   setAssetId(id) {
@@ -63,7 +73,18 @@ export class PlayerRenderer {
    * Render custom avatar image cleanly cropped into a sleek circular token
    */
   renderImageAvatar(ctx, image, radius) {
-    // Cheap translucent outer glow ring (avoids expensive per-frame shadowBlur)
+    if (this.shadowsEnabled && this.highDetailEnabled) {
+      ctx.save();
+      ctx.shadowColor = 'rgba(56, 189, 248, 0.55)';
+      ctx.shadowBlur = 10;
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.42)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius - 1, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
     ctx.lineWidth = 7;
     ctx.beginPath();
@@ -77,6 +98,11 @@ export class PlayerRenderer {
     ctx.arc(0, 0, radius - 1, 0, Math.PI * 2);
     ctx.stroke();
 
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(0, 0, radius - 3, 0, Math.PI * 2);
+    ctx.clip();
+
     // Contain the complete photo so a portrait face is never cropped.
     const w = image.width || radius * 2;
     const h = image.height || radius * 2;
@@ -88,6 +114,7 @@ export class PlayerRenderer {
       image,
       -drawWidth / 2, -drawHeight / 2, drawWidth, drawHeight
     );
+    ctx.restore();
   }
 
   /**

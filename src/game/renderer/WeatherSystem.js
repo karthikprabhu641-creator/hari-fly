@@ -32,6 +32,11 @@ export class WeatherSystem {
     this.gustRemaining = 0;
     this.gustStrength = 0;
     this.fogGradient = null;
+    this.enabled = true;
+  }
+
+  setEnabled(enabled) {
+    this.enabled = !!enabled;
   }
 
   createSnowflake(randomizeY = false) {
@@ -81,6 +86,7 @@ export class WeatherSystem {
   }
 
   update(dt) {
+    if (!this.enabled) return;
     if (this.gustRemaining > 0) {
       this.gustRemaining = Math.max(0, this.gustRemaining - dt);
       if (this.gustRemaining === 0) this.gustStrength = 0;
@@ -152,6 +158,8 @@ export class WeatherSystem {
   }
 
   render(ctx) {
+    if (!this.enabled) return;
+
     const rainAlpha = this.hasRain ? this.getRainAlpha() : 0;
     if (rainAlpha > 0) {
       ctx.save();

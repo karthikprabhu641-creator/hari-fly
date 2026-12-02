@@ -1039,6 +1039,8 @@ button:disabled {
   position: relative;
   width: 100%;
   max-width: 380px;
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
   padding: 28px 22px 22px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 18px;
@@ -1100,6 +1102,83 @@ button:disabled {
   color: #64748b;
   margin: 0 0 18px;
   text-transform: uppercase;
+}
+
+.settings-graphics {
+  width: 100%;
+  margin: 0 0 16px;
+  text-align: left;
+}
+
+.settings-section-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  color: #94a3b8;
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.settings-section-label small {
+  color: #b7e45b;
+  font-size: 0.62rem;
+}
+
+.graphics-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.graphics-preset-btn {
+  min-height: 58px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.65);
+  color: #94a3b8;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+
+.graphics-preset-btn strong {
+  font-size: 0.82rem;
+}
+
+.graphics-preset-btn small {
+  font-size: 0.58rem;
+  color: #64748b;
+}
+
+.graphics-preset-btn.is-active {
+  border-color: rgba(183, 228, 91, 0.55);
+  background: rgba(183, 228, 91, 0.12);
+  color: #eaffbc;
+  box-shadow: 0 0 18px rgba(183, 228, 91, 0.08);
+}
+
+.graphics-preset-btn:active {
+  transform: scale(0.97);
+}
+
+.graphics-toggle-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 0;
+}
+
+.graphics-toggle-list .settings-toggle-row {
+  min-height: 52px;
+  padding: 6px 8px;
+  font-size: 0.64rem;
+  text-align: left;
 }
 
 .settings-track-bar {
