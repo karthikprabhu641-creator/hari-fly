@@ -35,6 +35,10 @@ export function GameView() {
     startTimersRef.current.forEach((timerId) => window.clearTimeout(timerId));
   }, []);
 
+  useEffect(() => () => {
+    engine.destroy();
+  }, [engine]);
+
   const handleStartSequence = () => {
     if (isStarting) return;
 

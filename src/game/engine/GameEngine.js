@@ -92,12 +92,17 @@ export class GameEngine {
     this.uiListeners = new Set();
     this.unsubscribers = [];
     this.loadingProgress = 0;
+    this.initialized = false;
+    this.destroyed = false;
+    this.eventListenersSetup = false;
   }
 
   /**
    * Initialize canvas binding, viewport, renderer, input listeners, and assets
    */
   async init(canvas) {
+    if (this.destroyed) return;
+
     this.canvas = canvas;
     this.viewport = new Viewport(canvas, this.logicalWidth);
     this.canvasRenderer = new CanvasRenderer(
@@ -114,7 +119,7 @@ export class GameEngine {
     this.inputManager.attach(canvas);
 
     // Setup internal event subscriptions only once
-    if (!this.initialized) {
+    if (!this.eventListenersSetup) {
       this.setupEventListeners();
     }
 
@@ -148,8 +153,12 @@ export class GameEngine {
         this.loadingProgress = progress;
         this.notifyUI();
       });
+      if (this.destroyed) return;
+
       const selectedSkin = SKINS.find((skin) => skin.id === getSelectedSkin()) || SKINS[0];
       const selectedImage = await assetManager.registerImage('player.selected', getSkinImage(selectedSkin));
+      if (this.destroyed) return;
+
       if (!selectedImage) this.playerRenderer.setAssetId('player.default');
       // 5-second cinematic flight intro sequence
       const INTRO_DURATION_MS = 5000;
@@ -164,6 +173,8 @@ export class GameEngine {
           }, remainingLoadingTime);
         });
       }
+
+      if (this.destroyed) return;
 
       // Transition from LOADING to MAIN_MENU
       if (this.fsm.is(GAME_STATE.LOADING)) {
@@ -195,6 +206,9 @@ export class GameEngine {
   }
 
   setupEventListeners() {
+    if (this.eventListenersSetup) return;
+    this.eventListenersSetup = true;
+
     const applyMissionProgress = (progress) => {
       const { rewards } = updateMissions(progress);
       const reward = rewards.reduce((total, item) => ({
@@ -566,12 +580,25 @@ export class GameEngine {
   }
 
   destroy() {
+    if (this.destroyed) return;
+    this.destroyed = true;
+
+    if (this._introTimer) {
+      window.clearTimeout(this._introTimer);
+      this._introTimer = null;
+    }
+    if (this._introResolve) {
+      this._introResolve();
+      this._introResolve = null;
+    }
     if (this.gameOverUiTimer) {
       window.clearTimeout(this.gameOverUiTimer);
       this.gameOverUiTimer = null;
     }
     this.detachCanvas();
     audioManager.pauseMusic();
-    this.unsubscribers.forEach((unsub) => unsub());
+    this.unsubscribers.splice(0).forEach((unsub) => unsub());
+    this.uiListeners.clear();
+    this.eventListenersSetup = false;
   }
 }
