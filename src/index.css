@@ -9007,6 +9007,44 @@ input:focus-visible {
   }
 }
 
+/* Preserve the pilot image's portrait ratio on desktop and compact screens. */
+.main-menu-face-button {
+  width: clamp(220px, 28vw, 360px);
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+  contain: layout;
+  overflow: visible;
+}
+
+.main-menu-bird {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  max-height: min(62vh, 520px);
+  object-fit: contain;
+  object-position: center;
+  clip-path: none;
+}
+
+@media (max-width: 768px) {
+  .main-menu-face-button {
+    width: min(42vw, 210px);
+  }
+
+  .main-menu-bird {
+    max-height: min(48vh, 320px);
+  }
+}
+
+@media (max-height: 640px) {
+  .main-menu-bird {
+    max-height: min(52vh, 300px);
+  }
+}
+
 
 
 
