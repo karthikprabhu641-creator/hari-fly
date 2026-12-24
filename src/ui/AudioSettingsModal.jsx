@@ -1,6 +1,6 @@
 /**
  * Audio Settings Modal
- * Dark glassmorphism theme matching the main menu.
+ * Paper-style settings panel matching the Pop-up Sky design.
  * Provides independent volume controls for BGM and SFX,
  * track details, sound testing, and mute toggle.
  */

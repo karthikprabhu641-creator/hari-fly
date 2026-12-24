@@ -8614,6 +8614,198 @@ input:focus-visible {
   }
 }
 
+/* Pop-up Sky settings and transparent gameplay score */
+.settings-backdrop {
+  background: rgb(35 41 92 / .72);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.settings-card {
+  width: min(100%, 400px);
+  max-height: calc(100dvh - max(24px, env(safe-area-inset-top)) - max(24px, env(safe-area-inset-bottom)));
+  overflow-y: auto;
+  padding: 28px 22px 22px;
+  border: 4px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-3);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  clip-path: polygon(2% 0, 98% 2%, 100% 96%, 96% 100%, 3% 98%, 0 94%);
+}
+
+.settings-close-btn {
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-1);
+}
+
+.settings-title {
+  color: var(--ink);
+  background: none;
+  -webkit-text-fill-color: var(--ink);
+  font-family: var(--font-display);
+}
+
+.settings-subtitle,
+.settings-slider-label,
+.settings-toggle-row,
+.settings-track-name,
+.settings-track-artist {
+  color: var(--ink);
+  text-shadow: none;
+}
+
+.settings-track-bar,
+.settings-toggle-row,
+.settings-action-btn {
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-1);
+  clip-path: polygon(3% 6%, 97% 0, 100% 92%, 94% 100%, 5% 94%, 0 78%);
+}
+
+.settings-track-bar svg {
+  fill: var(--tomato) !important;
+}
+
+.settings-toggle-row {
+  min-height: 48px;
+  font-family: var(--font-body);
+  font-weight: 900;
+}
+
+.settings-toggle-row.is-enabled {
+  border-color: var(--ink);
+  background: var(--sun);
+  color: var(--ink);
+}
+
+.settings-toggle-track {
+  height: 26px;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+}
+
+.settings-toggle-thumb {
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--tomato);
+}
+
+.settings-toggle-row.is-enabled .settings-toggle-track {
+  background: var(--leaf);
+}
+
+.settings-toggle-row.is-enabled .settings-toggle-thumb {
+  background: var(--sun);
+}
+
+.settings-slider-label {
+  font-weight: 900;
+}
+
+.settings-slider {
+  height: 8px;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--sun);
+}
+
+.settings-slider::-webkit-slider-thumb {
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  background: var(--tomato);
+  box-shadow: var(--shadow-1);
+}
+
+.settings-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  background: var(--tomato);
+  box-shadow: var(--shadow-1);
+}
+
+.settings-action-btn {
+  min-height: 48px;
+  font-family: var(--font-body);
+  font-weight: 900;
+}
+
+.settings-action-btn:hover,
+.settings-action-btn:active {
+  border-color: var(--ink);
+  background: var(--sun);
+  color: var(--ink);
+  box-shadow: var(--shadow-1);
+}
+
+.settings-done-btn {
+  min-height: 52px;
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  background: var(--tomato);
+  color: var(--paper);
+  box-shadow: var(--shadow-2);
+  clip-path: polygon(3% 8%, 96% 0, 100% 88%, 94% 100%, 5% 92%, 0 78%);
+  font-family: var(--font-body);
+  font-weight: 900;
+}
+
+.settings-done-btn:hover,
+.settings-done-btn:active {
+  border-color: var(--ink);
+  background: var(--tomato);
+  color: var(--paper);
+  box-shadow: var(--shadow-1);
+}
+
+.hud-score-badge {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  clip-path: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.hud-score-number {
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-size: clamp(36px, 9vw, 52px);
+  text-shadow:
+    2px 2px 0 var(--ink),
+    -2px -2px 0 var(--ink),
+    2px -2px 0 var(--ink),
+    -2px 2px 0 var(--ink);
+}
+
+@media (max-width: 480px) {
+  .settings-card {
+    padding: 26px 16px 18px;
+  }
+}
+
 
 
 
