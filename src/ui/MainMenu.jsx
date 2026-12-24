@@ -229,7 +229,9 @@ export function MainMenu({
   return (
     <div className={`main-menu-screen menu-active${isStarting ? ' is-starting' : ''}`} id="main-menu-overlay">
       <div className="menu-sky-decoration" aria-hidden="true">
-        <span className="menu-sun" />
+        <span className="menu-sun">
+          <span className="menu-sun-disc" />
+        </span>
         <span className="menu-cloud menu-cloud-one" />
         <span className="menu-cloud menu-cloud-two" />
         <span className="menu-cloud menu-cloud-three" />

@@ -8828,11 +8828,32 @@ input:focus-visible {
   right: 12%;
   width: clamp(68px, 11vw, 112px);
   aspect-ratio: 1;
-  border: 4px solid var(--ink);
-  background: var(--sun);
-  clip-path: polygon(50% 0, 61% 12%, 78% 5%, 83% 23%, 100% 30%, 89% 46%, 100% 62%, 81% 69%, 78% 90%, 59% 83%, 46% 100%, 37% 82%, 17% 90%, 17% 69%, 0 59%, 12% 43%, 2% 26%, 23% 22%, 30% 3%);
-  filter: drop-shadow(var(--shadow-2));
-  animation: menu-sun-turn 60s linear infinite;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 6px 3px rgb(35 41 92 / .28));
+  transform: rotate(-4deg);
+}
+
+.menu-sun::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #EAAE2D;
+  border: 3px solid var(--ink);
+  clip-path: polygon(50% 0, 57% 13%, 67% 4%, 70% 18%, 83% 10%, 81% 25%, 97% 23%, 91% 38%, 100% 47%, 87% 54%, 97% 67%, 81% 71%, 85% 86%, 70% 82%, 65% 97%, 54% 87%, 44% 100%, 39% 85%, 25% 94%, 27% 78%, 11% 81%, 17% 66%, 2% 59%, 14% 49%, 0 39%, 15% 34%, 7% 20%, 23% 22%, 21% 6%, 36% 15%);
+}
+
+.menu-sun-disc {
+  position: relative;
+  z-index: 1;
+  width: 66%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background-color: var(--sun);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)' opacity='.16'/%3E%3C/svg%3E");
+  box-shadow: inset 0 0 0 4px rgb(253 251 244 / .42);
 }
 
 .menu-cloud {
@@ -8935,10 +8956,6 @@ input:focus-visible {
   to { transform: translate(18px, -8px); }
 }
 
-@keyframes menu-sun-turn {
-  to { transform: rotate(360deg); }
-}
-
 @media (max-width: 768px) {
   .menu-sun {
     top: 17%;
@@ -8985,8 +9002,7 @@ input:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .menu-cloud,
-  .menu-sun {
+  .menu-cloud {
     animation: none;
   }
 }
