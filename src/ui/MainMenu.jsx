@@ -69,6 +69,11 @@ function formatWheelTimer(ms) {
   return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
 }
 
+function getMenuSkyTime() {
+  const hour = new Date().getHours();
+  return hour >= 6 && hour < 18 ? 'day' : 'night';
+}
+
 export function MainMenu({
   bestScore,
   coins,
@@ -85,6 +90,7 @@ export function MainMenu({
   onSpendKeys,
 }) {
   const animatedBestScore = useAnimatedNumber(bestScore);
+  const [skyTime, setSkyTime] = useState(getMenuSkyTime);
   const selectedSkinId = getSelectedSkin();
   const selectedSkin = SKINS.find((skin) => skin.id === selectedSkinId) || SKINS[0];
   const selectedSkinFilter = selectedSkin.src ? 'none' : selectedSkin.filter;
@@ -109,6 +115,27 @@ export function MainMenu({
       setWheelCooldownRemaining(Math.max(0, LUCKY_WHEEL_COOLDOWN_MS - (Date.now() - last)));
     }, 1000);
     return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    let timer;
+    const updateAtNextMinute = () => {
+      setSkyTime(getMenuSkyTime());
+
+      const now = new Date();
+      const nextMinute = new Date(now);
+      nextMinute.setSeconds(0, 0);
+      nextMinute.setMinutes(nextMinute.getMinutes() + 1);
+      timer = window.setTimeout(updateAtNextMinute, nextMinute.getTime() - now.getTime());
+    };
+
+    const now = new Date();
+    const nextMinute = new Date(now);
+    nextMinute.setSeconds(0, 0);
+    nextMinute.setMinutes(nextMinute.getMinutes() + 1);
+    timer = window.setTimeout(updateAtNextMinute, nextMinute.getTime() - now.getTime());
+
+    return () => window.clearTimeout(timer);
   }, []);
 
   const isWheelReady = wheelCooldownRemaining <= 0;
@@ -227,11 +254,31 @@ export function MainMenu({
   };
 
   return (
-    <div className={`main-menu-screen menu-active${isStarting ? ' is-starting' : ''}`} id="main-menu-overlay">
+    <div className={`main-menu-screen menu-active${isStarting ? ' is-starting' : ''}`} id="main-menu-overlay" data-sky-time={skyTime}>
       <div className="menu-sky-decoration" aria-hidden="true">
-        <span className="menu-sun">
-          <span className="menu-sun-disc" />
-        </span>
+        {skyTime === 'day' ? (
+          <span className="menu-sun">
+            <span className="menu-sun-disc" />
+          </span>
+        ) : (
+          <>
+            <span className="menu-moon">
+              <span className="menu-moon-disc">
+                <span className="menu-moon-crater menu-moon-crater-one" />
+                <span className="menu-moon-crater menu-moon-crater-two" />
+                <span className="menu-moon-crater menu-moon-crater-three" />
+              </span>
+            </span>
+            <span className="menu-star menu-star-one" />
+            <span className="menu-star menu-star-two" />
+            <span className="menu-star menu-star-three" />
+            <span className="menu-star menu-star-four" />
+            <span className="menu-star menu-star-five" />
+            <span className="menu-star menu-star-six" />
+            <span className="menu-star menu-star-seven" />
+            <span className="menu-star menu-star-eight" />
+          </>
+        )}
         <span className="menu-cloud menu-cloud-one" />
         <span className="menu-cloud menu-cloud-two" />
         <span className="menu-cloud menu-cloud-three" />
