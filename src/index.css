@@ -1758,7 +1758,7 @@ button:disabled {
   width: 30px;
   height: 30px;
   display: block;
-  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.5));
+  filter: none;
   overflow: visible;
 }
 
@@ -7983,6 +7983,20 @@ body,
   border: 0;
   background: transparent;
   box-shadow: none;
+}
+
+.main-menu-lucky-wheel-btn,
+.main-menu-lucky-wheel-btn.is-ready,
+.main-menu-lucky-wheel-btn:hover,
+.main-menu-lucky-wheel-btn:active,
+.lucky-wheel-btn-icon-wrap,
+.lucky-wheel-btn-svg,
+.lucky-wheel-pulse-dot {
+  box-shadow: none;
+  filter: none;
+  text-shadow: none;
+  text-decoration: none;
+  animation-name: none;
 }
 
 .main-menu-settings {
