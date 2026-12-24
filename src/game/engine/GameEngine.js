@@ -147,9 +147,6 @@ export class GameEngine {
     const parent = canvas.parentElement || document.body;
     this.resize(parent.clientWidth, parent.clientHeight);
 
-    // Start loop
-    this.loop.start();
-
     if (!this.initialized) {
       this.initialized = true;
       const loadingStartedAt = performance.now();
@@ -187,6 +184,9 @@ export class GameEngine {
       }
     } else {
       // Re-attached in existing state
+      if (this.fsm.is(GAME_STATE.PLAYING) || this.fsm.is(GAME_STATE.GAME_OVER)) {
+        this.loop.resume();
+      }
       this.notifyUI();
     }
   }
@@ -299,6 +299,7 @@ export class GameEngine {
       this.collectibleManager.startNewRun();
       this.obstacleManager.startNewRun(this.player.x);
       this.fsm.transitionTo(GAME_STATE.PLAYING);
+      this.loop.resume();
       this.player.flap();
       this.notifyUI();
       return;
@@ -428,7 +429,7 @@ export class GameEngine {
     this.canvasRenderer.reset();
     this.continuesUsed = 0;
 
-    this.loop.resume();
+    this.loop.pause();
     this.fsm.transitionTo(GAME_STATE.MAIN_MENU);
     this.notifyUI();
   }

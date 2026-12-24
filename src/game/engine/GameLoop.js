@@ -14,11 +14,11 @@ export class GameLoop {
 
     this.rafId = null;
     this.lastTime = 0;
+    this.frameInterval = 1000 / GAME_CONFIG.ENGINE.TARGET_FPS;
     this.isRunning = false;
     this.isPaused = false;
 
     this.maxDelta = GAME_CONFIG.ENGINE.MAX_DELTA_TIME; // Clamp at 80ms
-    this.needsPausedRender = false;
     this.boundTick = this.tick.bind(this);
   }
 
@@ -26,14 +26,18 @@ export class GameLoop {
     if (this.isRunning) return;
     this.isRunning = true;
     this.isPaused = false;
-    this.needsPausedRender = false;
     this.lastTime = performance.now();
     this.rafId = requestAnimationFrame(this.boundTick);
   }
 
   pause() {
+    if (!this.isRunning || this.isPaused) return;
     this.isPaused = true;
-    this.needsPausedRender = true;
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    this.renderFn();
   }
 
   resume() {
@@ -41,43 +45,41 @@ export class GameLoop {
       this.start();
       return;
     }
+    if (!this.isPaused) return;
     this.isPaused = false;
-    this.needsPausedRender = false;
     this.lastTime = performance.now(); // Reset time to prevent delta jump on resume
+    this.rafId = requestAnimationFrame(this.boundTick);
   }
 
   requestRender() {
     if (this.isPaused) {
-      this.needsPausedRender = true;
+      this.renderFn();
     }
   }
 
   stop() {
     this.isRunning = false;
     this.isPaused = false;
-    this.needsPausedRender = false;
-    if (this.rafId) {
+    if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
     }
   }
 
   tick(currentTime) {
-    if (!this.isRunning) return;
+    if (!this.isRunning || this.isPaused) {
+      this.rafId = null;
+      return;
+    }
 
     // Schedule next frame immediately
     this.rafId = requestAnimationFrame(this.boundTick);
 
-    if (this.isPaused) {
-      if (this.needsPausedRender) {
-        this.needsPausedRender = false;
-        this.renderFn();
-      }
-      return;
-    }
-
     // Delta-time in seconds
-    let rawDt = (currentTime - this.lastTime) / 1000;
+    const elapsed = currentTime - this.lastTime;
+    if (elapsed < this.frameInterval * 0.9) return;
+
+    let rawDt = elapsed / 1000;
     if (this.onFrameTime) this.onFrameTime(rawDt);
     let dt = rawDt;
     this.lastTime = currentTime;
