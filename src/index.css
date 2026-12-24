@@ -8302,6 +8302,318 @@ input:focus-visible {
   }
 }
 
+/* =========================================================
+   POP-UP SKY — MODES, SOUNDTRACK, SKINS & MISSIONS
+   ========================================================= */
+
+.modes-page-backdrop,
+.song-select-backdrop,
+.local-progress-backdrop {
+  background: rgb(35 41 92 / .72);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.modes-page-container,
+.song-select-container,
+.local-progress-card {
+  border: 4px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-3);
+  clip-path: polygon(1% 0, 99% 2%, 100% 97%, 96% 100%, 3% 98%, 0 94%);
+}
+
+.modes-page-header,
+.modes-page-footer,
+.song-select-header,
+.song-select-footer {
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+}
+
+.modes-page-header {
+  border-bottom: 3px solid var(--ink);
+}
+
+.modes-page-footer,
+.song-select-footer {
+  border-top: 3px solid var(--ink);
+}
+
+.modes-page-title,
+.modes-page-subtitle,
+.modes-footer-label,
+.modes-footer-name,
+.song-select-title,
+.song-select-subtitle,
+.song-section-heading,
+.song-section-kicker,
+.song-section-kicker strong,
+.settings-title,
+.mission-reset-note {
+  color: var(--ink);
+  text-shadow: none;
+  font-family: var(--font-body);
+}
+
+.modes-page-title,
+.song-select-title,
+.settings-title {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+}
+
+.modes-page-back-btn,
+.modes-footer-close-btn,
+.song-select-back-btn,
+.song-select-done-btn,
+.settings-close-btn {
+  min-height: 48px;
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-2);
+  clip-path: polygon(5% 0, 100% 10%, 94% 100%, 0 88%);
+  backdrop-filter: none;
+  text-shadow: none;
+}
+
+.modes-page-back-btn:hover,
+.modes-footer-close-btn:hover,
+.song-select-back-btn:hover,
+.song-select-done-btn:hover,
+.settings-close-btn:hover {
+  background: var(--sun);
+  color: var(--ink);
+  border-color: var(--ink);
+  box-shadow: var(--shadow-1);
+  transform: translateY(2px);
+}
+
+.mode-card,
+.music-mode-card,
+.song-card,
+.skin-option,
+.mission-row {
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-2);
+  clip-path: polygon(3% 6%, 96% 0, 100% 91%, 94% 100%, 5% 94%, 0 78%);
+  backdrop-filter: none;
+  text-shadow: none;
+}
+
+.mode-card:nth-child(even),
+.song-card:nth-child(even),
+.skin-option:nth-child(even) {
+  transform: rotate(.5deg);
+}
+
+.mode-card:nth-child(odd),
+.song-card:nth-child(odd),
+.skin-option:nth-child(odd) {
+  transform: rotate(-.5deg);
+}
+
+.mode-card:hover,
+.music-mode-card:hover,
+.song-card:hover,
+.skin-option:hover {
+  border-color: var(--ink);
+  background: var(--paper);
+  box-shadow: var(--shadow-1);
+  transform: translateY(3px) rotate(0);
+}
+
+.mode-card.is-active,
+.music-mode-card.is-active,
+.song-card.is-favorite,
+.skin-option.is-selected,
+.mission-row.is-complete {
+  background: var(--sun);
+  border-color: var(--ink);
+  box-shadow: var(--shadow-2), inset 0 0 0 3px var(--paper);
+}
+
+.mode-card-preview-wrapper {
+  border-bottom: 3px solid var(--ink);
+  background: var(--sky);
+}
+
+.mode-card-name,
+.mode-card-description,
+.mode-weather-tag,
+.music-mode-card-info h3,
+.music-mode-card-info p,
+.song-card-title,
+.song-card-artist,
+.skin-option strong,
+.skin-option small,
+.mission-row strong,
+.mission-row small {
+  color: var(--ink);
+  text-shadow: none;
+}
+
+.mode-card-description,
+.music-mode-card-info p,
+.song-card-artist,
+.skin-option small,
+.mission-row small {
+  font-weight: 700;
+}
+
+.mode-card-theme-tag,
+.mode-card-badge-selected,
+.mode-weather-tag,
+.music-mode-card-icon,
+.song-card-disc-icon,
+.gameover-song-chip,
+.skin-preview,
+.mission-progress {
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: none;
+  backdrop-filter: none;
+  clip-path: polygon(5% 0, 100% 8%, 94% 100%, 0 88%);
+}
+
+.mode-card-badge-selected,
+.music-mode-card.is-active .radio-circle,
+.song-card.is-favorite .song-card-disc-icon,
+.mission-progress i {
+  background: var(--sun);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.mode-select-btn,
+.music-mode-card-radio,
+.song-preview-btn,
+.song-fav-btn,
+.song-unlock-btn,
+.gameover-song-chip,
+.mission-reward {
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-1);
+  backdrop-filter: none;
+  text-shadow: none;
+}
+
+.mode-select-btn.is-selected,
+.song-fav-btn.is-active,
+.gameover-song-chip.is-selected,
+.song-preview-btn.is-playing,
+.song-unlock-btn {
+  background: var(--tomato);
+  color: var(--paper);
+  border-color: var(--ink);
+  box-shadow: var(--shadow-2);
+  text-shadow: 1px 1px 0 var(--ink);
+}
+
+.song-unlock-btn.cant-afford,
+.skin-option:disabled {
+  background: #DDD9CC;
+  color: var(--ink);
+  opacity: .65;
+  filter: none;
+}
+
+.song-select-wallet,
+.modes-wallet .wallet-display-item,
+.gameover-song-chip,
+.skin-preview,
+.mission-reward {
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: none;
+  clip-path: polygon(5% 0, 100% 8%, 94% 100%, 0 88%);
+  backdrop-filter: none;
+}
+
+.song-select-coin-count,
+.modes-wallet .wallet-display-item,
+.song-card-disc-icon svg,
+.music-mode-card-icon svg {
+  color: var(--ink);
+  fill: var(--ink);
+  text-shadow: none;
+  filter: none;
+}
+
+.radio-circle {
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.music-mode-card.is-active .radio-circle::after {
+  background: var(--ink);
+  border-radius: 50%;
+}
+
+.mission-progress {
+  height: 10px;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.mission-progress i {
+  display: block;
+  height: 100%;
+  background: var(--leaf);
+}
+
+.skin-preview img {
+  object-fit: contain;
+  filter: none;
+}
+
+@media (max-width: 768px) {
+  .modes-page-container,
+  .song-select-container,
+  .local-progress-card {
+    border-width: 3px;
+  }
+
+  .modes-page-header,
+  .song-select-header {
+    padding: 10px 12px;
+  }
+
+  .modes-grid-scroll-area,
+  .song-select-scroll-area {
+    padding: 12px;
+  }
+
+  .mode-card,
+  .music-mode-card,
+  .song-card,
+  .skin-option,
+  .mission-row {
+    box-shadow: var(--shadow-1);
+  }
+
+  .modes-page-footer,
+  .song-select-footer {
+    padding: 10px 12px;
+  }
+}
+
 
 
 
