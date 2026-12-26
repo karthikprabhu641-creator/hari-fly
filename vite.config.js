@@ -12,6 +12,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      injectRegister: false,
       includeAssets: ['pwa-192.png', 'pwa-512.png'],
       manifest: {
         name: 'HARI.FLY',
