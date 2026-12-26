@@ -14,10 +14,21 @@ import { AmbientLifeRenderer } from './AmbientLifeRenderer';
 import { assetManager } from '../../assets/AssetManager';
 
 const CLOUD_TEMPLATES = [
-  { x: 40, y: 110, w: 80, h: 28, speed: 0.72 },
-  { x: 190, y: 70, w: 110, h: 36, speed: 1 },
-  { x: 330, y: 140, w: 75, h: 24, speed: 1.28 },
+  { x: -72, y: 74, w: 210, h: 106, speed: 0.54 },
+  { x: 112, y: 145, w: 248, h: 124, speed: 0.78 },
+  { x: 302, y: 63, w: 188, h: 96, speed: 1.02 },
 ];
+
+const DEFAULT_CLOUD_STYLE = {
+  highlight: [255, 255, 255],
+  body: [238, 248, 255],
+  shadow: [151, 185, 207],
+  opacity: 0.68,
+  widthScale: 1,
+  heightScale: 1,
+  yOffset: 0,
+  speedScale: 1,
+};
 
 const STAR_TEMPLATES = [
   { x: 34, y: 78, r: 1.2 },
@@ -48,6 +59,7 @@ export class ParallaxBackground {
     this._skyGradients = new Map();
     this._groundGradients = new Map();
     this._tintGradients = new Map();
+    this._cloudSprites = new Map();
     this._moonHaloGrad = null;
     this._moonBodyGrad = null;
 
@@ -151,6 +163,7 @@ export class ParallaxBackground {
         if (this.map.id === 'christmas') {
           ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
           ctx.fillRect(0, 0, this.width, this.height);
+          this.renderClouds(ctx, environment);
         }
         return;
       }
@@ -303,33 +316,99 @@ export class ParallaxBackground {
   }
 
   renderClouds(ctx, environment) {
-    if (this.map.id === 'night-city') return;
+    const cloudStyle = this.map.cloudStyle || DEFAULT_CLOUD_STYLE;
+    const sprite = this.getCloudSprite(cloudStyle);
+    if (!sprite) return;
 
     ctx.save();
-    ctx.fillStyle = this.map.id === 'sunset-valley'
-      ? 'rgba(255, 226, 210, 0.28)'
-      : this.map.id === 'snowfall'
-        ? 'rgba(245, 252, 255, 0.68)'
-        : 'rgba(255, 255, 255, 0.68)';
+    let opacity = cloudStyle.opacity;
+    if (environment === ENVIRONMENTS.NIGHT) opacity *= 0.58;
+    if (environment === ENVIRONMENTS.SUNSET && this.map.id !== 'sunset-valley') {
+      ctx.filter = 'sepia(0.28) saturate(1.15)';
+    } else if (environment === ENVIRONMENTS.NIGHT) {
+      ctx.filter = 'brightness(0.82) saturate(0.86)';
+    }
 
     this.clouds.forEach((cloud) => {
-      let renderX = (cloud.x - this.cloudOffset * cloud.speed + this.width) % this.width;
-      this.drawCloudShape(ctx, renderX, cloud.y, cloud.w, cloud.h);
+      const renderX = ((cloud.x - this.cloudOffset * cloud.speed * cloudStyle.speedScale) % this.width + this.width) % this.width;
+      const renderY = cloud.y * cloudStyle.heightScale + cloudStyle.yOffset;
+      const renderWidth = cloud.w * cloudStyle.widthScale;
+      const renderHeight = cloud.h * cloudStyle.heightScale;
+      ctx.globalAlpha = opacity;
+      ctx.drawImage(sprite, renderX, renderY, renderWidth, renderHeight);
       // Seamless wrap-around
-      if (renderX + cloud.w > this.width) {
-        this.drawCloudShape(ctx, renderX - this.width, cloud.y, cloud.w, cloud.h);
+      if (renderX + renderWidth > this.width) {
+        ctx.drawImage(sprite, renderX - this.width, renderY, renderWidth, renderHeight);
       }
     });
 
     ctx.restore();
   }
 
-  drawCloudShape(ctx, x, y, w, h) {
-    ctx.beginPath();
-    ctx.ellipse(x + w * 0.5, y + h * 0.5, w * 0.5, h * 0.45, 0, 0, Math.PI * 2);
-    ctx.ellipse(x + w * 0.3, y + h * 0.6, w * 0.3, h * 0.35, 0, 0, Math.PI * 2);
-    ctx.ellipse(x + w * 0.7, y + h * 0.6, w * 0.3, h * 0.35, 0, 0, Math.PI * 2);
-    ctx.fill();
+  getCloudSprite(style) {
+    const key = this.map.id;
+    if (!this._cloudSprites.has(key)) {
+      const sprite = this.createCloudSprite(style);
+      if (sprite) this._cloudSprites.set(key, sprite);
+    }
+    return this._cloudSprites.get(key);
+  }
+
+  createCloudSprite(style) {
+    const sprite = typeof OffscreenCanvas !== 'undefined'
+      ? new OffscreenCanvas(384, 160)
+      : document.createElement('canvas');
+    sprite.width = 384;
+    sprite.height = 160;
+    const cloudCtx = sprite.getContext('2d');
+    if (!cloudCtx) return null;
+
+    const rgba = (color, alpha) => `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${alpha})`;
+    const baseGradient = cloudCtx.createLinearGradient(0, 38, 0, 150);
+    baseGradient.addColorStop(0, rgba(style.highlight, 0.18));
+    baseGradient.addColorStop(0.36, rgba(style.body, 0.72));
+    baseGradient.addColorStop(0.76, rgba(style.shadow, 0.6));
+    baseGradient.addColorStop(1, rgba(style.shadow, 0));
+    cloudCtx.fillStyle = baseGradient;
+    cloudCtx.beginPath();
+    cloudCtx.ellipse(192, 106, 175, 42, 0, 0, Math.PI * 2);
+    cloudCtx.fill();
+
+    const puffs = [
+      [27, 86, 35, 26], [57, 71, 40, 35], [95, 57, 46, 43],
+      [139, 73, 43, 37], [180, 53, 47, 45], [225, 65, 48, 41],
+      [272, 75, 43, 34], [316, 87, 38, 27], [352, 96, 27, 22],
+    ];
+
+    for (let i = 0; i < puffs.length; i += 1) {
+      const [x, y, radiusX, radiusY] = puffs[i];
+      const gradient = cloudCtx.createRadialGradient(
+        x - radiusX * 0.2,
+        y - radiusY * 0.3,
+        1,
+        x,
+        y,
+        radiusX * 1.45
+      );
+      gradient.addColorStop(0, rgba(style.highlight, 0.92));
+      gradient.addColorStop(0.42, rgba(style.body, 0.86));
+      gradient.addColorStop(0.78, rgba(style.shadow, 0.62));
+      gradient.addColorStop(1, rgba(style.shadow, 0));
+      cloudCtx.fillStyle = gradient;
+      cloudCtx.beginPath();
+      cloudCtx.ellipse(x, y, radiusX, radiusY, 0, 0, Math.PI * 2);
+      cloudCtx.fill();
+    }
+
+    if (style.glow) {
+      const glow = cloudCtx.createRadialGradient(192, 148, 0, 192, 148, 136);
+      glow.addColorStop(0, rgba(style.glow, 0.42));
+      glow.addColorStop(1, rgba(style.glow, 0));
+      cloudCtx.fillStyle = glow;
+      cloudCtx.fillRect(0, 80, 384, 80);
+    }
+
+    return sprite;
   }
 
   renderMountains(ctx, environment) {
