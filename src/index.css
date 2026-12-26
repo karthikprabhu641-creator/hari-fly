@@ -7732,6 +7732,9 @@ body,
 }
 
 .main-menu-screen {
+  --menu-atmosphere-a: rgb(255 219 128 / .28);
+  --menu-atmosphere-b: rgb(255 255 255 / .24);
+  --menu-atmosphere-c: rgb(68 180 215 / .13);
   background: var(--sky);
   color: var(--ink);
   border: 0;
@@ -8815,6 +8818,36 @@ input:focus-visible {
   pointer-events: none;
 }
 
+.menu-sky-decoration::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -18%;
+  background:
+    radial-gradient(ellipse at 20% 20%, var(--menu-atmosphere-a), transparent 38%),
+    radial-gradient(ellipse at 78% 30%, var(--menu-atmosphere-b), transparent 34%),
+    radial-gradient(ellipse at 48% 82%, var(--menu-atmosphere-c), transparent 45%);
+  filter: blur(18px);
+  animation: menu-atmosphere-drift 34s ease-in-out infinite alternate;
+  transition: background 2s ease;
+}
+
+.menu-sky-decoration::after {
+  content: "";
+  display: none;
+  position: absolute;
+  top: 21%;
+  left: 22%;
+  width: 96px;
+  height: 2px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, rgb(255 248 218 / .9));
+  filter: drop-shadow(0 0 5px rgb(255 248 218 / .8));
+  transform: rotate(25deg);
+  opacity: 0;
+  animation: menu-shooting-star 13s linear infinite;
+}
+
 .main-menu-topbar,
 .main-menu-hero,
 .main-menu-footer {
@@ -8833,6 +8866,16 @@ input:focus-visible {
   filter: drop-shadow(0 6px 3px rgb(35 41 92 / .28));
   transform-origin: center;
   animation: menu-sun-slow-spin 72s linear infinite;
+}
+
+.menu-sun::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -38%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 222 115 / .58), rgb(255 205 89 / .2) 44%, transparent 72%);
+  animation: menu-sun-glow 7s ease-in-out infinite alternate;
 }
 
 .menu-sun::before {
@@ -8898,6 +8941,8 @@ input:focus-visible {
   border-radius: 50%;
   opacity: .72;
   transform: rotate(12deg);
+  translate: 0 0;
+  animation: menu-bird-glide 8s ease-in-out infinite alternate;
 }
 
 .menu-bird-silhouette::after {
@@ -8910,6 +8955,8 @@ input:focus-visible {
   border-top: 4px solid var(--ink);
   border-radius: 50%;
   transform: rotate(-28deg);
+  transform-origin: center;
+  animation: menu-bird-flap 900ms ease-in-out infinite alternate;
 }
 
 .menu-bird-one {
@@ -8937,12 +8984,16 @@ input:focus-visible {
   background: var(--leaf);
   opacity: .52;
   clip-path: polygon(0 84%, 10% 70%, 18% 76%, 29% 42%, 38% 68%, 49% 62%, 60% 80%, 71% 38%, 82% 66%, 93% 48%, 100% 60%, 100% 100%, 0 100%);
+  translate: 0 0;
+  animation: menu-hill-drift 32s ease-in-out infinite alternate;
 }
 
 .menu-near-hills {
   height: 18%;
   background: #64B885;
   clip-path: polygon(0 72%, 12% 61%, 24% 77%, 36% 48%, 50% 73%, 63% 55%, 76% 75%, 89% 47%, 100% 62%, 100% 100%, 0 100%);
+  translate: 0 0;
+  animation: menu-hill-drift 25s ease-in-out -8s infinite alternate-reverse;
 }
 
 .menu-grass-edge {
@@ -8955,6 +9006,38 @@ input:focus-visible {
 @keyframes menu-cloud-drift {
   from { translate: -2vw 3px; }
   to { translate: 2vw -8px; }
+}
+
+@keyframes menu-atmosphere-drift {
+  from { transform: translate3d(-1.5%, 1%, 0) scale(1); }
+  to { transform: translate3d(1.5%, -1%, 0) scale(1.04); }
+}
+
+@keyframes menu-sun-glow {
+  from { opacity: .68; transform: scale(.94); }
+  to { opacity: 1; transform: scale(1.08); }
+}
+
+@keyframes menu-bird-glide {
+  from { translate: -5px 2px; }
+  to { translate: 8px -6px; }
+}
+
+@keyframes menu-bird-flap {
+  from { transform: rotate(-28deg) scaleY(.65); }
+  to { transform: rotate(-28deg) scaleY(1.15); }
+}
+
+@keyframes menu-hill-drift {
+  from { translate: -1.2% 0; }
+  to { translate: 1.2% 0; }
+}
+
+@keyframes menu-shooting-star {
+  0%, 62% { opacity: 0; transform: translate3d(-18vw, -10vh, 0) rotate(25deg); }
+  64% { opacity: .9; }
+  69% { opacity: 0; transform: translate3d(34vw, 20vh, 0) rotate(25deg); }
+  100% { opacity: 0; transform: translate3d(34vw, 20vh, 0) rotate(25deg); }
 }
 
 @keyframes menu-sun-slow-spin {
@@ -8972,7 +9055,14 @@ input:focus-visible {
 }
 
 .main-menu-screen[data-sky-time="night"] {
+  --menu-atmosphere-a: rgb(112 143 205 / .24);
+  --menu-atmosphere-b: rgb(206 220 255 / .16);
+  --menu-atmosphere-c: rgb(87 111 164 / .22);
   background: linear-gradient(180deg, #1d2b50 0%, #344a73 58%, #526989 100%);
+}
+
+.main-menu-screen[data-sky-time="night"] .menu-sky-decoration::after {
+  display: block;
 }
 
 .main-menu-screen[data-sky-time="night"] .menu-sun {
@@ -9143,10 +9233,17 @@ input:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .menu-sky-decoration::before,
+  .menu-sky-decoration::after,
   .menu-cloud,
   .menu-sun,
+  .menu-sun::after,
   .menu-moon,
-  .menu-star {
+  .menu-star,
+  .menu-bird-silhouette,
+  .menu-bird-silhouette::after,
+  .menu-far-hills,
+  .menu-near-hills {
     animation: none;
   }
 }
