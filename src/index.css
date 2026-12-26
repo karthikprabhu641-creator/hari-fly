@@ -7732,9 +7732,6 @@ body,
 }
 
 .main-menu-screen {
-  --menu-atmosphere-a: rgb(255 219 128 / .28);
-  --menu-atmosphere-b: rgb(255 255 255 / .24);
-  --menu-atmosphere-c: rgb(68 180 215 / .13);
   background: var(--sky);
   color: var(--ink);
   border: 0;
@@ -8818,6 +8815,12 @@ input:focus-visible {
   pointer-events: none;
 }
 
+.menu-sky-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .menu-sky-decoration::before {
   content: "";
   position: absolute;
@@ -9055,9 +9058,6 @@ input:focus-visible {
 }
 
 .main-menu-screen[data-sky-time="night"] {
-  --menu-atmosphere-a: rgb(112 143 205 / .24);
-  --menu-atmosphere-b: rgb(206 220 255 / .16);
-  --menu-atmosphere-c: rgb(87 111 164 / .22);
   background: linear-gradient(180deg, #1d2b50 0%, #344a73 58%, #526989 100%);
 }
 
@@ -9246,6 +9246,11 @@ input:focus-visible {
   .menu-near-hills {
     animation: none;
   }
+}
+
+.menu-sky-decoration::before,
+.menu-sky-decoration::after {
+  content: none;
 }
 
 /* Preserve the pilot image's portrait ratio on desktop and compact screens. */

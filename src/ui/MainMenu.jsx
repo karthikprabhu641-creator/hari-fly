@@ -26,6 +26,7 @@ import { vibrate } from '../utils/haptics';
 import { LocalProgressModal } from './LocalProgressModal';
 import { getSelectedSkin, SKINS } from '../services/localProgressService';
 import { ClayIcon } from './ClayIcon';
+import { MainMenuSky } from './MainMenuSky';
 
 function useAnimatedNumber(value) {
   const safeValue = Number.isFinite(Number(value)) ? Math.max(0, Math.floor(Number(value))) : 0;
@@ -256,37 +257,7 @@ export function MainMenu({
   return (
     <div className={`main-menu-screen menu-active${isStarting ? ' is-starting' : ''}`} id="main-menu-overlay" data-sky-time={skyTime}>
       <div className="menu-sky-decoration" aria-hidden="true">
-        {skyTime === 'day' ? (
-          <span className="menu-sun">
-            <span className="menu-sun-disc" />
-          </span>
-        ) : (
-          <>
-            <span className="menu-moon">
-              <span className="menu-moon-disc">
-                <span className="menu-moon-crater menu-moon-crater-one" />
-                <span className="menu-moon-crater menu-moon-crater-two" />
-                <span className="menu-moon-crater menu-moon-crater-three" />
-              </span>
-            </span>
-            <span className="menu-star menu-star-one" />
-            <span className="menu-star menu-star-two" />
-            <span className="menu-star menu-star-three" />
-            <span className="menu-star menu-star-four" />
-            <span className="menu-star menu-star-five" />
-            <span className="menu-star menu-star-six" />
-            <span className="menu-star menu-star-seven" />
-            <span className="menu-star menu-star-eight" />
-          </>
-        )}
-        <span className="menu-cloud menu-cloud-one" />
-        <span className="menu-cloud menu-cloud-two" />
-        <span className="menu-cloud menu-cloud-three" />
-        <span className="menu-bird-silhouette menu-bird-one" />
-        <span className="menu-bird-silhouette menu-bird-two" />
-        <span className="menu-far-hills" />
-        <span className="menu-near-hills" />
-        <span className="menu-grass-edge" />
+        <MainMenuSky isNight={skyTime === 'night'} />
       </div>
       <header className="main-menu-topbar">
         <div className="main-menu-topbar-left">
