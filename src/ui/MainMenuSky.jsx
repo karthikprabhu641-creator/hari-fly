@@ -94,7 +94,7 @@ const SKY_FRAGMENT_SHADER = `
     float softDetail = fbm(cloudUv * vec2(5.3, 7.0) + vec2(uTime * 0.016, -uTime * 0.004));
     float fineDetail = valueNoise(cloudUv * vec2(25.0, 34.0) + vec2(uTime * 0.025, 0.0));
     float cloudField = broadCloud + (softDetail - 0.5) * 0.24 + (fineDetail - 0.5) * 0.06;
-    float cloudDensity = smoothstep(0.53, 0.68, cloudField);
+    float cloudDensity = smoothstep(0.49, 0.65, cloudField);
     cloudDensity *= smoothstep(0.17, 0.34, uv.y) * (1.0 - smoothstep(0.87, 0.99, uv.y));
 
     float cloudLight = smoothstep(0.3, 0.95, 1.0 - sunDistance);

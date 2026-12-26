@@ -258,6 +258,11 @@ export function MainMenu({
     <div className={`main-menu-screen menu-active${isStarting ? ' is-starting' : ''}`} id="main-menu-overlay" data-sky-time={skyTime}>
       <div className="menu-sky-decoration" aria-hidden="true">
         <MainMenuSky isNight={skyTime === 'night'} />
+        <div className="menu-sky-clouds">
+          <span className="menu-sky-cloud menu-sky-cloud-one" />
+          <span className="menu-sky-cloud menu-sky-cloud-two" />
+          <span className="menu-sky-cloud menu-sky-cloud-three" />
+        </div>
       </div>
       <header className="main-menu-topbar">
         <div className="main-menu-topbar-left">
