@@ -11,6 +11,7 @@ import { getCachedCanvas } from '../renderer/CanvasCache';
 
 const pipeGradientCache = new WeakMap();
 const pipeBodyTextureCache = new Map();
+const hazardTextureCache = new Map();
 
 function getCachedPipeGradients(ctx, mapId, theme, bodyWidth, lipWidth) {
   let gradients = pipeGradientCache.get(ctx);
@@ -56,6 +57,13 @@ function getCachedPipeBodyTexture(obstacle) {
       );
       ctx.fillStyle = bodyGrad;
       ctx.fillRect(0, 0, obstacle.width, maxHeight);
+      const edgeShade = ctx.createLinearGradient(0, 0, obstacle.width, 0);
+      edgeShade.addColorStop(0, 'rgba(0, 0, 0, 0.28)');
+      edgeShade.addColorStop(0.16, 'rgba(0, 0, 0, 0)');
+      edgeShade.addColorStop(0.78, 'rgba(0, 0, 0, 0)');
+      edgeShade.addColorStop(1, 'rgba(0, 0, 0, 0.34)');
+      ctx.fillStyle = edgeShade;
+      ctx.fillRect(0, 0, obstacle.width, maxHeight);
       ctx.save();
       ctx.beginPath();
       ctx.rect(0, 0, obstacle.width, maxHeight);
@@ -63,10 +71,125 @@ function getCachedPipeBodyTexture(obstacle) {
       ctx.globalAlpha = 0.32;
       ctx.fillStyle = obstacle.pipeTheme.highlight;
       ctx.fillRect(7, 0, 6, maxHeight);
+      ctx.globalAlpha = 0.18;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(3, 0, 1, maxHeight);
       obstacle.drawPipePattern(ctx, 0, 0, obstacle.width, maxHeight, obstacle.pipeTheme);
       ctx.restore();
     }
   );
+}
+
+function getCachedHazardTexture(obstacle) {
+  const { type, color, outline, radius } = obstacle.hazardConfig;
+  const key = `${obstacle.mapId}:${type}:${color}:${outline}:${radius}`;
+  const size = radius * 2 + 12;
+
+  return getCachedCanvas(hazardTextureCache, key, size, size, (ctx) => {
+    const center = size / 2;
+    const halo = ctx.createRadialGradient(center, center, radius * 0.35, center, center, radius + 6);
+    halo.addColorStop(0, color);
+    halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.globalAlpha = 0.2;
+    ctx.fillStyle = halo;
+    ctx.fillRect(0, 0, size, size);
+    ctx.globalAlpha = 1;
+    ctx.translate(center, center);
+    ctx.lineWidth = Math.max(1.5, radius * 0.14);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    if (type === 'whirlpool') {
+      const water = ctx.createRadialGradient(-radius * 0.3, -radius * 0.35, 1, 0, 0, radius);
+      water.addColorStop(0, '#d8fff7');
+      water.addColorStop(0.42, color);
+      water.addColorStop(1, '#07506d');
+      ctx.fillStyle = water;
+      ctx.strokeStyle = outline;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.globalAlpha = 0.72;
+      ctx.strokeStyle = '#c9fff5';
+      ctx.lineWidth = Math.max(1, radius * 0.08);
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.62, Math.PI * 0.12, Math.PI * 1.68);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.34, Math.PI * 0.25, Math.PI * 1.85);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#e5fff8';
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.13, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+
+    if (type === 'thorn') {
+      const thorn = ctx.createLinearGradient(-radius, -radius, radius, radius);
+      thorn.addColorStop(0, '#dfff79');
+      thorn.addColorStop(0.5, color);
+      thorn.addColorStop(1, '#527d2d');
+      ctx.fillStyle = thorn;
+      ctx.strokeStyle = outline;
+      ctx.beginPath();
+      ctx.moveTo(-radius, 0);
+      ctx.lineTo(-radius * 0.4, -radius * 0.35);
+      ctx.lineTo(0, -radius);
+      ctx.lineTo(radius * 0.35, -radius * 0.35);
+      ctx.lineTo(radius, 0);
+      ctx.lineTo(radius * 0.35, radius * 0.35);
+      ctx.lineTo(0, radius);
+      ctx.lineTo(-radius * 0.4, radius * 0.35);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = '#efffa7';
+      ctx.globalAlpha = 0.82;
+      ctx.lineWidth = Math.max(1, radius * 0.07);
+      ctx.beginPath();
+      ctx.moveTo(-radius * 0.55, -radius * 0.14);
+      ctx.lineTo(0, -radius * 0.74);
+      ctx.lineTo(radius * 0.47, -radius * 0.2);
+      ctx.stroke();
+      ctx.globalAlpha = 0.48;
+      ctx.strokeStyle = '#294b35';
+      ctx.beginPath();
+      ctx.moveTo(-radius * 0.54, radius * 0.26);
+      ctx.lineTo(0, radius * 0.78);
+      ctx.lineTo(radius * 0.5, radius * 0.23);
+      ctx.stroke();
+      return;
+    }
+
+    const ember = ctx.createLinearGradient(0, -radius, 0, radius);
+    ember.addColorStop(0, '#ffd36e');
+    ember.addColorStop(0.38, color);
+    ember.addColorStop(1, '#a9302e');
+    ctx.fillStyle = ember;
+    ctx.strokeStyle = outline;
+    ctx.beginPath();
+    ctx.moveTo(0, -radius);
+    ctx.lineTo(radius * 0.72, -radius * 0.1);
+    ctx.lineTo(radius * 0.42, radius * 0.82);
+    ctx.lineTo(-radius * 0.42, radius * 0.82);
+    ctx.lineTo(-radius * 0.72, -radius * 0.1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.globalAlpha = 0.88;
+    ctx.fillStyle = '#fff0a6';
+    ctx.beginPath();
+    ctx.moveTo(0, -radius * 0.46);
+    ctx.lineTo(radius * 0.26, 0);
+    ctx.lineTo(radius * 0.12, radius * 0.43);
+    ctx.lineTo(-radius * 0.2, radius * 0.36);
+    ctx.lineTo(-radius * 0.28, -radius * 0.05);
+    ctx.closePath();
+    ctx.fill();
+  });
 }
 
 export class Obstacle {
@@ -198,12 +321,20 @@ export class Obstacle {
   }
 
   drawMapHazard(ctx) {
-    const { type, color, outline } = this.hazardConfig;
     const { x, y, radius } = this.hazardHitbox;
+    const texture = getCachedHazardTexture(this);
 
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(this.hazardPhase);
+    if (texture) {
+      const size = radius * 2 + 12;
+      ctx.drawImage(texture, -size / 2, -size / 2, size, size);
+      ctx.restore();
+      return;
+    }
+
+    const { type, color, outline } = this.hazardConfig;
     ctx.fillStyle = color;
     ctx.strokeStyle = outline;
     ctx.lineWidth = 2;
@@ -272,9 +403,16 @@ export class Obstacle {
       ctx.beginPath();
       ctx.rect(0, 0, width, height);
       ctx.clip();
+      ctx.globalAlpha = 0.24;
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, 4, height);
+      ctx.fillRect(Math.max(0, width - 4), 0, 4, height);
       ctx.globalAlpha = 0.32;
       ctx.fillStyle = theme.highlight;
       ctx.fillRect(7, 0, 6, height);
+      ctx.globalAlpha = 0.18;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(3, 0, 1, height);
       this.drawPipePattern(ctx, 0, 0, width, height, theme);
       ctx.restore();
     }
@@ -294,6 +432,14 @@ export class Obstacle {
     ctx.strokeStyle = theme.outline;
     ctx.lineWidth = GAME_CONFIG.OBSTACLES.BORDER_WIDTH;
     ctx.strokeRect(0, 0, width, height);
+
+    ctx.globalAlpha = 0.22;
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, height - Math.min(3, height), width, Math.min(3, height));
+    ctx.globalAlpha = 0.28;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(2, 1, Math.max(0, width - 4), 1);
+    ctx.globalAlpha = 1;
 
     ctx.fillStyle = theme.highlight;
     ctx.globalAlpha = 0.48;

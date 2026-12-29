@@ -1,10 +1,8 @@
 /**
  * Parallax Background System
  * Multi-layer 2D canvas renderer:
- * 1. Atmospheric sky gradient
- * 2. Distant clouds (slow scroll)
- * 3. Skyline & mountain silhouettes (medium scroll)
- * 4. Ground plane with animated grass rim and dirt strip (gameplay scroll)
+ * Atmospheric sky and map lighting, clouds, cached distant/midground scenery,
+ * map details, then the foreground and scrolling ground plane.
  */
 
 import { GAME_CONFIG } from '../../config/gameConfig';
@@ -91,12 +89,14 @@ export class ParallaxBackground {
     this.nearOffset = 0;
     this.mountainOffset = 0;
     this.groundOffset = 0;
+    this.causticPhase = 0;
     this.environmentSystem = new EnvironmentSystem();
     this.ambientLife = new AmbientLifeRenderer();
     this.map = getMap(DEFAULT_MAP_ID);
     this._skyGradients = new Map();
     this._groundGradients = new Map();
     this._tintGradients = new Map();
+    this._lightingGradients = new Map();
     this._cloudSprites = new Map();
     this._scenerySprites = new Map();
     this._moonHaloGrad = null;
@@ -112,6 +112,7 @@ export class ParallaxBackground {
     this.width = width;
     this._moonHaloGrad = null;
     this._moonBodyGrad = null;
+    this._lightingGradients.clear();
     const repeats = Math.ceil(width / GAME_CONFIG.VIEWPORT.WIDTH);
     this.clouds = [];
     this.stars = [];
@@ -139,6 +140,9 @@ export class ParallaxBackground {
     this.nearOffset = (this.nearOffset + speed * GAME_CONFIG.WORLD.PARALLAX_NEAR * dt) % this.width;
     this.mountainOffset = (this.mountainOffset + speed * GAME_CONFIG.WORLD.PARALLAX_MOUNTAINS * dt) % this.width;
     this.groundOffset = (this.groundOffset + speed * GAME_CONFIG.WORLD.PARALLAX_GROUND * dt) % 24; // 24px pattern repeat
+    if (speed > 0) {
+      this.causticPhase = (this.causticPhase + dt * 12) % 180;
+    }
   }
 
   render(ctx) {
@@ -211,6 +215,7 @@ export class ParallaxBackground {
     }
 
     this.renderSky(ctx, environment);
+    this.renderMapLighting(ctx);
 
     if (environment === ENVIRONMENTS.NIGHT || this.map.theme === 'night') {
       this.renderNightDetails(ctx);
@@ -220,6 +225,62 @@ export class ParallaxBackground {
     this.renderDistantScenery(ctx);
     this.renderMidgroundScenery(ctx);
     this.renderMapDetails(ctx);
+  }
+
+  renderMapLighting(ctx) {
+    const lighting = this.map.lighting;
+    if (!lighting) return;
+
+    if (lighting.type === 'caustics') {
+      this.renderCaustics(ctx, lighting);
+      return;
+    }
+
+    const key = `${this.map.id}:${this.width}`;
+    let gradient = this._lightingGradients.get(key);
+    if (!gradient) {
+      const x = this.width * lighting.x;
+      const y = this.groundY * lighting.y;
+      const radius = Math.max(this.width, this.height) * lighting.radius;
+      gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+      gradient.addColorStop(0, lighting.stops[0]);
+      gradient.addColorStop(0.58, lighting.stops[1]);
+      gradient.addColorStop(1, lighting.stops[2]);
+      this._lightingGradients.set(key, gradient);
+    }
+
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, this.width, this.groundY);
+  }
+
+  renderCaustics(ctx, lighting) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, this.width, this.groundY);
+    ctx.clip();
+    ctx.globalAlpha = lighting.opacity;
+    ctx.strokeStyle = lighting.color;
+    ctx.lineWidth = 1.5;
+
+    for (let band = 0; band < 7; band += 1) {
+      const y = 55 + band * 100;
+      ctx.beginPath();
+      ctx.moveTo(-90, y);
+      for (let x = -90; x < this.width + 90; x += 180) {
+        const phase = this.causticPhase * 0.035 + band * 0.8 + x * 0.012;
+        ctx.bezierCurveTo(
+          x + 45,
+          y + Math.sin(phase) * 13,
+          x + 125,
+          y + Math.cos(phase) * 13,
+          x + 180,
+          y + Math.sin(phase + 0.7) * 9
+        );
+      }
+      ctx.stroke();
+    }
+
+    ctx.restore();
   }
 
   renderDistantScenery(ctx) {

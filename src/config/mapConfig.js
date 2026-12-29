@@ -63,6 +63,13 @@ export const MAPS = {
     weather: ['rain', 'wind'],
     accent: '#ffc21a',
     backdrop: ['#24101f', '#8a3d32'],
+    lighting: {
+      type: 'sunset',
+      x: 0.72,
+      y: 0.82,
+      radius: 0.95,
+      stops: ['rgba(255, 176, 112, 0.18)', 'rgba(255, 136, 102, 0.08)', 'rgba(255, 110, 82, 0)'],
+    },
     pipeTheme: {
       colors: ['#9a482e', '#f28c45', '#d96337', '#652e36'],
       outline: '#572a31',
@@ -88,6 +95,13 @@ export const MAPS = {
     weather: ['rain', 'fog'],
     accent: '#ff5fa2',
     backdrop: ['#050711', '#17294f'],
+    lighting: {
+      type: 'moonlight',
+      x: 0.82,
+      y: 0.16,
+      radius: 0.9,
+      stops: ['rgba(147, 190, 255, 0.16)', 'rgba(110, 157, 238, 0.05)', 'rgba(110, 157, 238, 0)'],
+    },
     pipeTheme: {
       colors: ['#20244d', '#5546a8', '#393b82', '#11152f'],
       outline: '#100e2b',
@@ -189,6 +203,7 @@ export const MAPS = {
     weather: ['rain', 'wind'],
     accent: '#4be4d2',
     backdrop: ['#041c37', '#087e8b'],
+    lighting: { type: 'caustics', color: '#b7fff1', opacity: 0.075 },
     pipeTheme: {
       colors: ['#075985', '#22b8b2', '#0e8e9b', '#063b63'],
       outline: '#032f4d',
@@ -216,6 +231,13 @@ export const MAPS = {
     weather: ['fog', 'wind'],
     accent: '#ff7445',
     backdrop: ['#170f1d', '#5f2634'],
+    lighting: {
+      type: 'volcano',
+      x: 0.5,
+      y: 1,
+      radius: 1.05,
+      stops: ['rgba(255, 115, 55, 0.2)', 'rgba(237, 80, 48, 0.08)', 'rgba(237, 80, 48, 0)'],
+    },
     pipeTheme: {
       colors: ['#28252d', '#66505a', '#49343e', '#1c1a22'],
       outline: '#17151b',
