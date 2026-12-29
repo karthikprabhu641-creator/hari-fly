@@ -41,6 +41,43 @@ const STAR_TEMPLATES = [
   { x: 370, y: 164, r: 0.8 },
 ];
 
+const SCENERY_STYLES = {
+  skyland: { far: '#7199ad', middle: '#78a989', foreground: '#356d5a', motif: 'island' },
+  'sunset-valley': {
+    far: '#70476d',
+    middle: '#b25668',
+    foreground: '#75464f',
+    motif: 'mesa',
+    profile: 'mesa',
+  },
+  'night-city': { far: '#121d38', middle: '#222d4d', foreground: '#11172c', motif: 'city' },
+  snowfall: { far: '#789cb4', middle: '#a9cad9', foreground: '#5d8298', motif: 'pine' },
+  jungle: { far: '#244c55', middle: '#326f50', foreground: '#174b3a', motif: 'jungle' },
+  desert: { far: '#ae765f', middle: '#d49b5b', foreground: '#87513a', motif: 'cactus' },
+  ocean: { far: '#17647d', middle: '#178b88', foreground: '#075565', motif: 'coral' },
+  volcano: { far: '#4b303c', middle: '#793d43', foreground: '#36242c', motif: 'volcano' },
+  christmas: { far: '#536f8b', middle: '#b5cfdf', foreground: '#285847', motif: 'pine' },
+};
+
+const SCENERY_PROFILES = {
+  far: [
+    [0, 180], [0.1, 105], [0.19, 151], [0.35, 54], [0.48, 127],
+    [0.62, 68], [0.76, 144], [0.9, 88], [1, 180],
+  ],
+  mid: [
+    [0, 110], [0.12, 72], [0.25, 86], [0.39, 43], [0.52, 74],
+    [0.67, 55], [0.82, 88], [1, 110],
+  ],
+  mesaFar: [
+    [0, 180], [0.08, 131], [0.26, 131], [0.31, 82], [0.52, 82],
+    [0.58, 143], [0.75, 143], [0.82, 59], [0.94, 59], [1, 180],
+  ],
+  mesaMid: [
+    [0, 110], [0.13, 74], [0.3, 74], [0.38, 48], [0.57, 48],
+    [0.64, 83], [0.82, 83], [0.9, 60], [1, 110],
+  ],
+};
+
 export class ParallaxBackground {
   constructor(options = {}) {
     this.width = options.width || GAME_CONFIG.VIEWPORT.WIDTH;
@@ -61,6 +98,7 @@ export class ParallaxBackground {
     this._groundGradients = new Map();
     this._tintGradients = new Map();
     this._cloudSprites = new Map();
+    this._scenerySprites = new Map();
     this._moonHaloGrad = null;
     this._moonBodyGrad = null;
 
@@ -165,6 +203,8 @@ export class ParallaxBackground {
           ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
           ctx.fillRect(0, 0, this.width, this.height);
           this.renderClouds(ctx, environment);
+          this.renderDistantScenery(ctx);
+          this.renderMidgroundScenery(ctx);
         }
         return;
       }
@@ -177,8 +217,183 @@ export class ParallaxBackground {
     }
 
     this.renderClouds(ctx, environment);
-    this.renderMountains(ctx, environment);
+    this.renderDistantScenery(ctx);
+    this.renderMidgroundScenery(ctx);
     this.renderMapDetails(ctx);
+  }
+
+  renderDistantScenery(ctx) {
+    const sprite = this.getScenerySprite('far');
+    if (!sprite) return;
+    this.drawScrollingLayer(ctx, sprite, this.farOffset, this.groundY - sprite.height);
+  }
+
+  renderMidgroundScenery(ctx) {
+    if (['night-city', 'snowfall', 'jungle'].includes(this.map.id)) {
+      this.renderMapSpecificMidground(ctx);
+      return;
+    }
+
+    const sprite = this.getScenerySprite('mid');
+    if (!sprite) return;
+    this.drawScrollingLayer(ctx, sprite, this.midOffset, this.groundY - sprite.height);
+  }
+
+  renderForeground(ctx) {
+    const sprite = this.getScenerySprite('foreground');
+    if (!sprite) return;
+    this.drawScrollingLayer(ctx, sprite, this.nearOffset, this.groundY);
+  }
+
+  drawScrollingLayer(ctx, sprite, offset, y) {
+    const normalizedOffset = ((offset % sprite.width) + sprite.width) % sprite.width;
+    for (let x = -normalizedOffset; x < this.width; x += sprite.width) {
+      ctx.drawImage(sprite, x, y);
+    }
+  }
+
+  getScenerySprite(layer) {
+    const key = `${this.map.id}:${layer}`;
+    const height = layer === 'far' ? 180 : layer === 'mid' ? 110 : 48;
+    const style = SCENERY_STYLES[this.map.id] || SCENERY_STYLES.skyland;
+
+    return getCachedCanvas(
+      this._scenerySprites,
+      key,
+      GAME_CONFIG.VIEWPORT.WIDTH,
+      height,
+      (ctx) => {
+        if (layer === 'foreground') {
+          this.drawForegroundMotif(ctx, style);
+          return;
+        }
+
+        const color = layer === 'far' ? style.far : style.middle;
+        const profile = style.profile === 'mesa'
+          ? SCENERY_PROFILES[layer === 'far' ? 'mesaFar' : 'mesaMid']
+          : SCENERY_PROFILES[layer];
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(profile[0][0] * GAME_CONFIG.VIEWPORT.WIDTH, height);
+        for (let i = 1; i < profile.length - 1; i += 1) {
+          const [x, y] = profile[i];
+          ctx.lineTo(x * GAME_CONFIG.VIEWPORT.WIDTH, height - (180 - y) * (height / 180));
+        }
+        ctx.lineTo(GAME_CONFIG.VIEWPORT.WIDTH, height);
+        ctx.closePath();
+        ctx.fill();
+      }
+    );
+  }
+
+  drawForegroundMotif(ctx, style) {
+    const base = 48;
+    ctx.fillStyle = style.foreground;
+
+    if (style.motif === 'cactus') {
+      for (const x of [68, 242, 346]) {
+        ctx.fillRect(x, 12, 8, base - 12);
+        ctx.fillRect(x - 9, 24, 9, 6);
+        ctx.fillRect(x - 9, 19, 5, 11);
+        ctx.fillRect(x + 8, 29, 9, 6);
+        ctx.fillRect(x + 12, 23, 5, 12);
+      }
+      return;
+    }
+
+    if (style.motif === 'mesa') {
+      for (const [x, width, height] of [[48, 48, 18], [188, 64, 28], [328, 42, 15]]) {
+        ctx.beginPath();
+        ctx.moveTo(x - width / 2, base);
+        ctx.lineTo(x - width / 2, base - height + 5);
+        ctx.lineTo(x - width / 2 + 7, base - height);
+        ctx.lineTo(x + width / 2 - 7, base - height);
+        ctx.lineTo(x + width / 2, base - height + 5);
+        ctx.lineTo(x + width / 2, base);
+        ctx.closePath();
+        ctx.fill();
+      }
+      return;
+    }
+
+    if (style.motif === 'pine') {
+      for (const x of [46, 156, 286, 365]) {
+        ctx.fillRect(x - 2, 26, 4, 22);
+        for (let tier = 0; tier < 3; tier += 1) {
+          const y = 4 + tier * 11;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x - 12 + tier * 2, y + 15);
+          ctx.lineTo(x + 12 - tier * 2, y + 15);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+      return;
+    }
+
+    if (style.motif === 'city') {
+      for (const building of [[28, 22, 18], [100, 34, 24], [202, 25, 15], [316, 32, 22]]) {
+        const [x, width, height] = building;
+        ctx.fillRect(x, base - height, width, height);
+        ctx.fillRect(x + width * 0.35, base - height - 5, width * 0.3, 5);
+      }
+      return;
+    }
+
+    if (style.motif === 'coral') {
+      for (const x of [42, 139, 255, 355]) {
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(x, base);
+        ctx.lineTo(x, 20);
+        ctx.moveTo(x, 34);
+        ctx.lineTo(x - 10, 25);
+        ctx.moveTo(x, 30);
+        ctx.lineTo(x + 11, 18);
+        ctx.strokeStyle = style.foreground;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(x - 10, 24, 4, 0, Math.PI * 2);
+        ctx.arc(x + 11, 17, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      return;
+    }
+
+    if (style.motif === 'volcano') {
+      for (const x of [36, 126, 238, 350]) {
+        ctx.beginPath();
+        ctx.moveTo(x - 17, base);
+        ctx.lineTo(x, 17);
+        ctx.lineTo(x + 18, base);
+        ctx.closePath();
+        ctx.fill();
+      }
+      return;
+    }
+
+    if (style.motif === 'jungle') {
+      for (const x of [24, 112, 221, 329]) {
+        ctx.beginPath();
+        ctx.ellipse(x, 27, 21, 8, -0.5, 0, Math.PI * 2);
+        ctx.ellipse(x + 15, 35, 18, 7, 0.45, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      return;
+    }
+
+    for (const x of [56, 184, 310]) {
+      ctx.beginPath();
+      ctx.ellipse(x, 35, 28, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(x - 19, 35);
+      ctx.lineTo(x, 41);
+      ctx.lineTo(x + 19, 35);
+      ctx.closePath();
+      ctx.fill();
+    }
   }
 
   renderGround(ctx) {
@@ -401,7 +616,7 @@ export class ParallaxBackground {
 
   }
 
-  renderMountains(ctx, environment) {
+  renderMapSpecificMidground(ctx) {
     if (this.map.id === 'night-city') {
       this.renderCityscape(ctx);
       return;
@@ -414,32 +629,7 @@ export class ParallaxBackground {
 
     if (this.map.id === 'jungle') {
       this.renderJungleCanopy(ctx);
-      return;
     }
-
-    ctx.save();
-    ctx.fillStyle = this.map.land;
-    ctx.globalAlpha = environment === ENVIRONMENTS.NIGHT ? 0.7 : 0.42;
-
-    const base = this.groundY;
-    const mWidth = this.width;
-
-    ctx.beginPath();
-    ctx.moveTo(0, base);
-
-    // Dynamic rolling landscape
-    const numPoints = 8;
-    const step = mWidth / numPoints;
-    for (let i = 0; i <= numPoints + 1; i++) {
-      const px = (i * step - this.farOffset + mWidth * 2) % mWidth;
-      const height = i % 2 === 0 ? 90 : 50;
-      ctx.lineTo(px, base - height);
-    }
-    ctx.lineTo(mWidth, base);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.restore();
   }
 
   renderCityscape(ctx) {
@@ -495,7 +685,7 @@ export class ParallaxBackground {
     ctx.save();
     ctx.fillStyle = '#174b3a';
     for (let index = 0; index < 7; index += 1) {
-      const x = (index * 66 - this.nearOffset + this.width * 2) % this.width;
+      const x = (index * 66 - this.midOffset + this.width * 2) % this.width;
       const height = index % 2 ? 90 : 122;
       ctx.fillRect(x, base - height, 12, height);
       ctx.beginPath();

@@ -85,6 +85,7 @@ export class CanvasRenderer {
 
     // 5. Render Ground (above pipes so pipe bottoms are cleanly covered)
     this.parallaxBg.renderGround(ctx);
+    this.parallaxBg.renderForeground(ctx);
 
     // 6. Weather and collectibles remain canvas-only gameplay layers.
     this.weatherSystem.render(ctx);
