@@ -7,6 +7,7 @@
 import { GAME_CONFIG } from '../../config/gameConfig';
 import { getMap } from '../../config/mapConfig';
 import { CircleHitbox, RectHitbox } from '../collision/Hitbox';
+import { getCachedCanvas } from '../renderer/CanvasCache';
 
 const pipeGradientCache = new WeakMap();
 const pipeBodyTextureCache = new Map();
@@ -38,41 +39,34 @@ function getCachedPipeGradients(ctx, mapId, theme, bodyWidth, lipWidth) {
 }
 
 function getCachedPipeBodyTexture(obstacle) {
-  let texture = pipeBodyTextureCache.get(obstacle.mapId);
-  if (texture) return texture;
-
   const maxHeight = obstacle.groundY;
-  const canvas = typeof OffscreenCanvas !== 'undefined'
-    ? new OffscreenCanvas(obstacle.width, maxHeight)
-    : document.createElement('canvas');
-  canvas.width = obstacle.width;
-  canvas.height = maxHeight;
-
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return null;
-
-  const lipWidth = obstacle.width + GAME_CONFIG.OBSTACLES.LIP_OVERHANG * 2;
-  const { bodyGrad } = getCachedPipeGradients(
-    ctx,
+  return getCachedCanvas(
+    pipeBodyTextureCache,
     obstacle.mapId,
-    obstacle.pipeTheme,
     obstacle.width,
-    lipWidth
+    maxHeight,
+    (ctx) => {
+      const lipWidth = obstacle.width + GAME_CONFIG.OBSTACLES.LIP_OVERHANG * 2;
+      const { bodyGrad } = getCachedPipeGradients(
+        ctx,
+        obstacle.mapId,
+        obstacle.pipeTheme,
+        obstacle.width,
+        lipWidth
+      );
+      ctx.fillStyle = bodyGrad;
+      ctx.fillRect(0, 0, obstacle.width, maxHeight);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, obstacle.width, maxHeight);
+      ctx.clip();
+      ctx.globalAlpha = 0.32;
+      ctx.fillStyle = obstacle.pipeTheme.highlight;
+      ctx.fillRect(7, 0, 6, maxHeight);
+      obstacle.drawPipePattern(ctx, 0, 0, obstacle.width, maxHeight, obstacle.pipeTheme);
+      ctx.restore();
+    }
   );
-  ctx.fillStyle = bodyGrad;
-  ctx.fillRect(0, 0, obstacle.width, maxHeight);
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(0, 0, obstacle.width, maxHeight);
-  ctx.clip();
-  ctx.globalAlpha = 0.32;
-  ctx.fillStyle = obstacle.pipeTheme.highlight;
-  ctx.fillRect(7, 0, 6, maxHeight);
-  obstacle.drawPipePattern(ctx, 0, 0, obstacle.width, maxHeight, obstacle.pipeTheme);
-  ctx.restore();
-
-  pipeBodyTextureCache.set(obstacle.mapId, canvas);
-  return canvas;
 }
 
 export class Obstacle {

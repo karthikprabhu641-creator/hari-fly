@@ -11,6 +11,7 @@ import { GAME_CONFIG } from '../../config/gameConfig';
 import { ENVIRONMENTS, EnvironmentSystem } from '../environment/EnvironmentSystem';
 import { DEFAULT_MAP_ID, getMap } from '../../config/mapConfig';
 import { AmbientLifeRenderer } from './AmbientLifeRenderer';
+import { getCachedCanvas } from './CanvasCache';
 import { assetManager } from '../../assets/AssetManager';
 
 const CLOUD_TEMPLATES = [
@@ -95,9 +96,9 @@ export class ParallaxBackground {
 
     // Parallax scroll updates
     this.cloudOffset = (this.cloudOffset + speed * GAME_CONFIG.WORLD.PARALLAX_CLOUDS * dt) % this.width;
-    this.farOffset = (this.farOffset + speed * 0.2 * dt) % this.width;
-    this.midOffset = (this.midOffset + speed * 0.5 * dt) % this.width;
-    this.nearOffset = (this.nearOffset + speed * 0.8 * dt) % this.width;
+    this.farOffset = (this.farOffset + speed * GAME_CONFIG.WORLD.PARALLAX_FAR * dt) % this.width;
+    this.midOffset = (this.midOffset + speed * GAME_CONFIG.WORLD.PARALLAX_MID * dt) % this.width;
+    this.nearOffset = (this.nearOffset + speed * GAME_CONFIG.WORLD.PARALLAX_NEAR * dt) % this.width;
     this.mountainOffset = (this.mountainOffset + speed * GAME_CONFIG.WORLD.PARALLAX_MOUNTAINS * dt) % this.width;
     this.groundOffset = (this.groundOffset + speed * GAME_CONFIG.WORLD.PARALLAX_GROUND * dt) % 24; // 24px pattern repeat
   }
@@ -347,22 +348,12 @@ export class ParallaxBackground {
 
   getCloudSprite(style) {
     const key = this.map.id;
-    if (!this._cloudSprites.has(key)) {
-      const sprite = this.createCloudSprite(style);
-      if (sprite) this._cloudSprites.set(key, sprite);
-    }
-    return this._cloudSprites.get(key);
+    return getCachedCanvas(this._cloudSprites, key, 384, 160, (cloudCtx) => {
+      this.drawCloudSprite(cloudCtx, style);
+    });
   }
 
-  createCloudSprite(style) {
-    const sprite = typeof OffscreenCanvas !== 'undefined'
-      ? new OffscreenCanvas(384, 160)
-      : document.createElement('canvas');
-    sprite.width = 384;
-    sprite.height = 160;
-    const cloudCtx = sprite.getContext('2d');
-    if (!cloudCtx) return null;
-
+  drawCloudSprite(cloudCtx, style) {
     const rgba = (color, alpha) => `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${alpha})`;
     const baseGradient = cloudCtx.createLinearGradient(0, 38, 0, 150);
     baseGradient.addColorStop(0, rgba(style.highlight, 0.18));
@@ -408,7 +399,6 @@ export class ParallaxBackground {
       cloudCtx.fillRect(0, 80, 384, 80);
     }
 
-    return sprite;
   }
 
   renderMountains(ctx, environment) {

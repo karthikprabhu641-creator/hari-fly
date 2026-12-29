@@ -68,3 +68,8 @@
 - The design document is `NEW md's/Hari.fly_design.md`; the prompt refers to it as `design.md`. Read the actual file when following steps.
 - Existing uncommitted changes were present before Step 0 in `src/components/GameView.jsx`, `src/config/mapConfig.js`, `src/game/engine/GameEngine.js`, `src/game/obstacles/ObstacleManager.js`, `src/game/powerups/PowerUpManager.js`, `src/game/systems/CollectibleManager.js`, `src/index.css`, `src/ui/MainMenu.jsx`, and `src/ui/ModesModal.jsx`. Untracked items included `NEW md's/`, `src/assets/maps-real/`, `src/assets/modes/`, and `src/config/gameModeConfig.js`. These were left untouched and included in the backup where applicable.
 - The backup intentionally excludes dependency and generated/build folders; `package-lock.json` is included to restore dependencies if needed.
+
+## Graphics Foundation Baseline
+- 2026-12-29 - Measured the active game page with a 2-second `requestAnimationFrame` sample: 60 FPS at a browser viewport of 1058×586 CSS pixels and DPR 1.25. The canvas measured 1321×731 physical pixels (1058×586 CSS pixels). This is a desktop-browser reference, not a mobile performance guarantee.
+- The renderer continues to cap DPR using `GAME_CONFIG.VIEWPORT.MAX_DPR` (2). Far, mid, and near parallax rates are now named configuration values and retain their prior 0.2×, 0.5×, and 0.8× speeds.
+- Added a shared cached-canvas helper for cloud and obstacle textures. This helper caches per key and dimensions, supports OffscreenCanvas with a regular-canvas fallback, and allows existing rendering fallbacks when a 2D context is unavailable.

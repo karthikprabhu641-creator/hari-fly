@@ -53,6 +53,9 @@ export const GAME_CONFIG = {
     CEILING_BOUNCE: 0.1, // Elasticity factor if hitting ceiling
     PARALLAX_SKY: 0.0,
     PARALLAX_CLOUDS: 0.12,
+    PARALLAX_FAR: 0.2,
+    PARALLAX_MID: 0.5,
+    PARALLAX_NEAR: 0.8,
     PARALLAX_MOUNTAINS: 0.28,
     PARALLAX_GROUND: 1.0,
   },
