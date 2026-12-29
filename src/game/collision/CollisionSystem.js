@@ -5,7 +5,7 @@
  */
 
 import { GAME_CONFIG } from '../../config/gameConfig';
-import { checkCircleRectCollision } from './Hitbox';
+import { checkCircleCircleCollision, checkCircleRectCollision } from './Hitbox';
 import { eventBus, GAME_EVENTS } from '../systems/EventBus';
 
 export class CollisionSystem {
@@ -71,6 +71,17 @@ export class CollisionSystem {
         eventBus.emit(GAME_EVENTS.PLAYER_COLLIDED, {
           source: 'bottom_pipe',
           point: { x: playerHitbox.x, y: playerHitbox.y },
+        });
+        return true;
+      }
+
+      if (
+        obstacle.hazardActive &&
+        checkCircleCircleCollision(playerHitbox, obstacle.hazardHitbox)
+      ) {
+        eventBus.emit(GAME_EVENTS.PLAYER_COLLIDED, {
+          source: 'map_hazard',
+          point: { x: obstacle.hazardHitbox.x, y: obstacle.hazardHitbox.y },
         });
         return true;
       }

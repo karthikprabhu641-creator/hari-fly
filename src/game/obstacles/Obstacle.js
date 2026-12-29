@@ -6,7 +6,7 @@
 
 import { GAME_CONFIG } from '../../config/gameConfig';
 import { getMap } from '../../config/mapConfig';
-import { RectHitbox } from '../collision/Hitbox';
+import { CircleHitbox, RectHitbox } from '../collision/Hitbox';
 
 const pipeGradientCache = new WeakMap();
 const pipeBodyTextureCache = new Map();
@@ -91,9 +91,19 @@ export class Obstacle {
     // Independent collision hitboxes
     this.topHitbox = new RectHitbox(0, 0, this.width, 0);
     this.bottomHitbox = new RectHitbox(0, 0, this.width, 0);
+    this.hazardHitbox = new CircleHitbox(0, 0, 12);
+    this.hazardConfig = null;
+    this.hazardActive = false;
+    this.hazardPhase = 0;
   }
 
-  init(x, gapTopY, gapSize = GAME_CONFIG.OBSTACLES.GAP_SIZE, mapId = 'skyland') {
+  init(
+    x,
+    gapTopY,
+    gapSize = GAME_CONFIG.OBSTACLES.GAP_SIZE,
+    mapId = 'skyland',
+    spawnIndex = 0
+  ) {
     this.x = x;
     this.gapTopY = gapTopY;
     this.gapSize = gapSize;
@@ -101,6 +111,10 @@ export class Obstacle {
       this.mapId = mapId;
       this.pipeTheme = getMap(mapId).pipeTheme;
     }
+    this.hazardConfig = getMap(mapId).hazard || null;
+    this.hazardActive = Boolean(this.hazardConfig) && spawnIndex % 3 === 2;
+    this.hazardHitbox.radius = this.hazardConfig?.radius || 12;
+    this.hazardPhase = (spawnIndex % 7) * 0.8;
     this.passed = false;
     this.active = true;
 
@@ -113,6 +127,13 @@ export class Obstacle {
 
     this.topHitbox.update(this.x, 0, this.width, this.gapTopY);
     this.bottomHitbox.update(this.x, bottomPipeY, this.width, bottomPipeHeight);
+    if (this.hazardActive) {
+      this.hazardHitbox.update(
+        this.x + this.width / 2,
+        this.getHazardY(),
+        this.hazardHitbox.radius
+      );
+    }
   }
 
   getTopHitbox() {
@@ -126,7 +147,16 @@ export class Obstacle {
   update(dt, speed) {
     if (!this.active) return;
     this.x -= speed * dt;
+    if (this.hazardActive) this.hazardPhase += dt * 1.7;
     this.updateHitboxes();
+  }
+
+  getHazardY() {
+    const travelRange = Math.max(
+      0,
+      Math.min(20, this.gapSize / 2 - this.hazardHitbox.radius - GAME_CONFIG.PLAYER.HITBOX_RADIUS - 4)
+    );
+    return this.gapTopY + this.gapSize / 2 + Math.sin(this.hazardPhase) * travelRange;
   }
 
   render(ctx) {
@@ -168,6 +198,61 @@ export class Obstacle {
       this.width,
       Math.max(0, bottomPipeHeight - lipH)
     );
+
+    if (this.hazardActive) this.drawMapHazard(ctx);
+    ctx.restore();
+  }
+
+  drawMapHazard(ctx) {
+    const { type, color, outline } = this.hazardConfig;
+    const { x, y, radius } = this.hazardHitbox;
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(this.hazardPhase);
+    ctx.fillStyle = color;
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 2;
+
+    if (type === 'whirlpool') {
+      ctx.globalAlpha = 0.9;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.58, Math.PI * 0.2, Math.PI * 1.7);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.2, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.beginPath();
+      if (type === 'thorn') {
+        ctx.moveTo(-radius, 0);
+        ctx.lineTo(-radius * 0.4, -radius * 0.35);
+        ctx.lineTo(0, -radius);
+        ctx.lineTo(radius * 0.35, -radius * 0.35);
+        ctx.lineTo(radius, 0);
+        ctx.lineTo(radius * 0.35, radius * 0.35);
+        ctx.lineTo(0, radius);
+        ctx.lineTo(-radius * 0.4, radius * 0.35);
+      } else {
+        ctx.moveTo(0, -radius);
+        ctx.lineTo(radius * 0.72, -radius * 0.1);
+        ctx.lineTo(radius * 0.42, radius * 0.82);
+        ctx.lineTo(-radius * 0.42, radius * 0.82);
+        ctx.lineTo(-radius * 0.72, -radius * 0.1);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      if (type === 'ember') {
+        ctx.fillStyle = '#fff0a6';
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 0.25, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
 
     ctx.restore();
   }

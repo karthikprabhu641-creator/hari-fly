@@ -500,7 +500,12 @@ export class GameEngine {
       // 2. Obstacles
       this.obstacleManager.update(gameplayDt, this.player.x);
       this.powerUpManager.update(gameplayDt, dt, this.player, this.obstacleManager.speed);
-      this.collectibleManager.update(gameplayDt, this.player, this.obstacleManager.speed);
+      this.collectibleManager.update(
+        gameplayDt,
+        this.player,
+        this.obstacleManager.speed,
+        this.powerUpManager.isCoinMagnetActive()
+      );
 
       // 3. Parallax background
       this.parallaxBg.update(gameplayDt, audioManager.reduceMotion ? 0 : this.obstacleManager.speed);

@@ -5,7 +5,7 @@
  */
 
 import { GAME_CONFIG } from '../../config/gameConfig';
-import { randomRange } from '../../utils/math';
+import { createGapPatternAnchor, getPatternedGapCenter } from './ObstaclePatterns';
 import { Obstacle } from './Obstacle';
 
 export class ObstacleManager {
@@ -20,6 +20,9 @@ export class ObstacleManager {
     this.speed = GAME_CONFIG.OBSTACLES.SPEED;
     this.gapSize = GAME_CONFIG.OBSTACLES.GAP_SIZE;
     this.spawnTimer = 0;
+    this.spawnIndex = 0;
+    this.patternAnchor = null;
+    this.lastGapCenter = null;
     this.isEnabled = true;
 
     this.groundY = GAME_CONFIG.VIEWPORT.HEIGHT - GAME_CONFIG.WORLD.GROUND_HEIGHT;
@@ -57,13 +60,27 @@ export class ObstacleManager {
     const obstacle = this.getAvailableObstacle();
     if (!obstacle) return;
 
-    const minTop = GAME_CONFIG.OBSTACLES.MIN_TOP_HEIGHT;
     const gapSize = this.gapSize;
     const minBottom = 80;
-    const maxTop = this.groundY - gapSize - minBottom;
-
-    const gapTopY = randomRange(minTop, maxTop);
-    obstacle.init(x, gapTopY, gapSize, this.mapId);
+    const minCenter = GAME_CONFIG.OBSTACLES.MIN_TOP_HEIGHT + gapSize / 2;
+    const maxCenter = this.groundY - minBottom - gapSize / 2;
+    if (this.spawnIndex % 4 === 0) {
+      this.patternAnchor = createGapPatternAnchor(
+        minCenter,
+        maxCenter,
+        Math.random(),
+        this.lastGapCenter
+      );
+    }
+    const gapCenter = getPatternedGapCenter(
+      this.spawnIndex,
+      this.patternAnchor,
+      minCenter,
+      maxCenter
+    );
+    obstacle.init(x, gapCenter - gapSize / 2, gapSize, this.mapId, this.spawnIndex);
+    this.lastGapCenter = gapCenter;
+    this.spawnIndex += 1;
     this.onSpawn(obstacle);
   }
 
@@ -78,8 +95,8 @@ export class ObstacleManager {
       Math.max(2, Math.round((rightEdge - playerX - spacing) / spacing) + 1)
     );
 
-    for (let index = obstacleCount - 1; index >= 0; index--) {
-      this.spawn(rightEdge - index * spacing);
+    for (let index = 0; index < obstacleCount; index += 1) {
+      this.spawn(rightEdge - (obstacleCount - index - 1) * spacing);
     }
   }
 
@@ -134,6 +151,9 @@ export class ObstacleManager {
 
   reset() {
     this.spawnTimer = 0;
+    this.spawnIndex = 0;
+    this.patternAnchor = null;
+    this.lastGapCenter = null;
     for (let i = 0; i < this.poolSize; i++) {
       this.pool[i].active = false;
       this.pool[i].passed = false;

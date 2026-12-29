@@ -11,24 +11,28 @@ export const POWER_UP_TYPES = {
   SHIELD: 'shield',
   SLOW_MOTION: 'slow-motion',
   SCORE_MULTIPLIER: 'score-multiplier',
+  COIN_MAGNET: 'coin-magnet',
 };
 
 const POWER_UP_COLORS = {
   [POWER_UP_TYPES.SHIELD]: '#38bdf8',
   [POWER_UP_TYPES.SLOW_MOTION]: '#c084fc',
   [POWER_UP_TYPES.SCORE_MULTIPLIER]: '#facc15',
+  [POWER_UP_TYPES.COIN_MAGNET]: '#f472b6',
 };
 
 const POWER_UP_LABELS = {
   [POWER_UP_TYPES.SHIELD]: 'SHIELD',
   [POWER_UP_TYPES.SLOW_MOTION]: 'SLOW',
   [POWER_UP_TYPES.SCORE_MULTIPLIER]: '2X',
+  [POWER_UP_TYPES.COIN_MAGNET]: 'MAG',
 };
 
 const POWER_UP_TYPES_LIST = [
   POWER_UP_TYPES.SHIELD,
   POWER_UP_TYPES.SLOW_MOTION,
   POWER_UP_TYPES.SCORE_MULTIPLIER,
+  POWER_UP_TYPES.COIN_MAGNET,
 ];
 
 export class PowerUpManager {
@@ -43,6 +47,7 @@ export class PowerUpManager {
     this.activeShield = false;
     this.slowMotionRemaining = 0;
     this.scoreMultiplierRemaining = 0;
+    this.coinMagnetRemaining = 0;
     this.collisionGraceRemaining = 0;
     this.uiUpdateTimer = 0;
     this.onChange = options.onChange || (() => {});
@@ -131,11 +136,20 @@ export class PowerUpManager {
         this.onChange();
       }
     }
+    if (this.coinMagnetRemaining > 0) {
+      this.coinMagnetRemaining = Math.max(0, this.coinMagnetRemaining - realDt);
+      if (this.coinMagnetRemaining === 0) this.onChange();
+    }
 
     this.uiUpdateTimer += realDt;
     if (this.uiUpdateTimer >= 0.1) {
       this.uiUpdateTimer = 0;
-      if (this.activeShield || this.slowMotionRemaining > 0 || this.scoreMultiplierRemaining > 0) {
+      if (
+        this.activeShield ||
+        this.slowMotionRemaining > 0 ||
+        this.scoreMultiplierRemaining > 0 ||
+        this.coinMagnetRemaining > 0
+      ) {
         this.onChange();
       }
     }
@@ -187,10 +201,15 @@ export class PowerUpManager {
       this.scoreMultiplierRemaining = GAME_CONFIG.POWERUPS.SCORE_MULTIPLIER_DURATION;
       this.onScoreMultiplierChange(GAME_CONFIG.POWERUPS.SCORE_MULTIPLIER);
     }
+
+    if (type === POWER_UP_TYPES.COIN_MAGNET) {
+      this.coinMagnetRemaining = GAME_CONFIG.POWERUPS.COIN_MAGNET_DURATION;
+    }
   }
 
   tryProtectCollision(source) {
-    const isObstacleCollision = source === 'top_pipe' || source === 'bottom_pipe';
+    const isObstacleCollision =
+      source === 'top_pipe' || source === 'bottom_pipe' || source === 'map_hazard';
     if (!isObstacleCollision) return false;
     if (this.collisionGraceRemaining > 0) return true;
     if (!this.activeShield) return false;
@@ -212,6 +231,10 @@ export class PowerUpManager {
       : 1;
   }
 
+  isCoinMagnetActive() {
+    return this.coinMagnetRemaining > 0;
+  }
+
   getUiState() {
     const activePowerUps = [];
     if (this.activeShield) {
@@ -222,6 +245,9 @@ export class PowerUpManager {
     }
     if (this.scoreMultiplierRemaining > 0) {
       activePowerUps.push({ type: POWER_UP_TYPES.SCORE_MULTIPLIER, remaining: this.scoreMultiplierRemaining });
+    }
+    if (this.coinMagnetRemaining > 0) {
+      activePowerUps.push({ type: POWER_UP_TYPES.COIN_MAGNET, remaining: this.coinMagnetRemaining });
     }
     return activePowerUps;
   }
@@ -257,7 +283,7 @@ export class PowerUpManager {
   }
 
   renderPlayerEffects(ctx, player) {
-    if (!this.activeShield && this.scoreMultiplierRemaining <= 0) return;
+    if (!this.activeShield && this.scoreMultiplierRemaining <= 0 && this.coinMagnetRemaining <= 0) return;
 
     ctx.save();
     ctx.translate(player.x, player.y);
@@ -280,6 +306,14 @@ export class PowerUpManager {
       ctx.arc(0, 0, player.width * 0.68, 0, Math.PI * 2);
       ctx.stroke();
     }
+    if (this.coinMagnetRemaining > 0) {
+      ctx.globalAlpha = 0.8;
+      ctx.strokeStyle = POWER_UP_COLORS[POWER_UP_TYPES.COIN_MAGNET];
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, player.width * 0.88, 0, Math.PI * 2);
+      ctx.stroke();
+    }
     ctx.restore();
   }
 
@@ -292,6 +326,7 @@ export class PowerUpManager {
     this.activeShield = false;
     this.slowMotionRemaining = 0;
     this.scoreMultiplierRemaining = 0;
+    this.coinMagnetRemaining = 0;
     this.collisionGraceRemaining = 0;
     this.uiUpdateTimer = 0;
     this.onScoreMultiplierChange(1);

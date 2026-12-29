@@ -9,6 +9,7 @@ import { checkCircleRectCollision } from '../collision/Hitbox';
 import { vibrate } from '../../utils/haptics';
 import { audioManager } from '../../audio/AudioManager';
 import { eventBus, GAME_EVENTS } from './EventBus';
+import { getCollectibleXForObstacle } from './CollectibleSpawn';
 
 const COLLECTIBLE_TYPES = {
   COIN: 'coin',
@@ -69,12 +70,12 @@ export class CollectibleManager {
     collectible.radius = type === COLLECTIBLE_TYPES.KEY
       ? GAME_CONFIG.CURRENCY.KEY_RADIUS
       : GAME_CONFIG.CURRENCY.RADIUS;
-    collectible.x = obstacle.x + obstacle.width / 2;
+    collectible.x = getCollectibleXForObstacle(obstacle, collectible.radius);
     collectible.y = obstacle.gapTopY + obstacle.gapSize / 2;
     collectible.pulse = Math.random() * Math.PI * 2;
   }
 
-  update(dt, player, obstacleSpeed = GAME_CONFIG.OBSTACLES.SPEED) {
+  update(dt, player, obstacleSpeed = GAME_CONFIG.OBSTACLES.SPEED, magnetActive = false) {
     const playerHitbox = player.getHitbox();
     const bounds = this._tempBounds;
     for (let i = 0; i < this.pool.length; i++) {
@@ -84,6 +85,19 @@ export class CollectibleManager {
       collectible.pulse += dt * 5;
 
       const r = collectible.radius;
+      if (magnetActive && collectible.type === COLLECTIBLE_TYPES.COIN) {
+        const dx = playerHitbox.x - collectible.x;
+        const dy = playerHitbox.y - collectible.y;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+        if (distance > 0 && distance <= GAME_CONFIG.POWERUPS.COIN_MAGNET_RANGE) {
+          const pullDistance = Math.min(
+            distance,
+            GAME_CONFIG.POWERUPS.COIN_MAGNET_PULL_SPEED * dt
+          );
+          collectible.x += (dx / distance) * pullDistance;
+          collectible.y += (dy / distance) * pullDistance;
+        }
+      }
       bounds.x = collectible.x - r;
       bounds.y = collectible.y - r;
       bounds.width = r * 2;

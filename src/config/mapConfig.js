@@ -145,6 +145,7 @@ export const MAPS = {
       detail: '#75b84e',
       pattern: 'vines',
     },
+    hazard: { type: 'thorn', color: '#b6f23a', outline: '#294b35' },
   },
   desert: {
     id: 'desert',
@@ -195,6 +196,7 @@ export const MAPS = {
       detail: '#70f0dc',
       pattern: 'bubbles',
     },
+    hazard: { type: 'whirlpool', color: '#4be4d2', outline: '#063b63' },
   },
   volcano: {
     id: 'volcano',
@@ -221,6 +223,7 @@ export const MAPS = {
       detail: '#ffc15e',
       pattern: 'lava',
     },
+    hazard: { type: 'ember', color: '#ff7445', outline: '#ffc15e' },
   },
   christmas: {
     id: 'christmas',

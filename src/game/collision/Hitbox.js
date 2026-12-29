@@ -48,3 +48,8 @@ export function checkCircleRectCollision(circle, rect) {
   // If distance is less than radius squared, intersection occurred
   return distSq < circle.radius * circle.radius;
 }
+
+export function checkCircleCircleCollision(circleA, circleB) {
+  const radius = circleA.radius + circleB.radius;
+  return distanceSq(circleA.x, circleA.y, circleB.x, circleB.y) < radius * radius;
+}

@@ -60,6 +60,7 @@ export function HUD({ score, powerUps = [], coins = 0, keys = 0, onPause, onOpen
   const getPowerUpLabel = (powerUp) => {
     if (powerUp.type === 'shield') return 'SHIELD';
     if (powerUp.type === 'slow-motion') return 'SLOW';
+    if (powerUp.type === 'coin-magnet') return 'MAGNET';
     return '2X SCORE';
   };
 
