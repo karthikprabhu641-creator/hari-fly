@@ -65,11 +65,7 @@ export class Viewport {
     // 2. Clear entire physical canvas
     ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
-    // 3. Fill pillarbox/letterbox background with dark ambient slate
-    ctx.fillStyle = '#090d16';
-    ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-
-    // 4. Apply DPR and viewport translation/scaling
+    // 3. Preserve transparency so the 3D environment can show through the game canvas.
     ctx.setTransform(
       this.dpr * this.scale,
       0,

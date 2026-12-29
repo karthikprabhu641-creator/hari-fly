@@ -93,6 +93,7 @@ export class ParallaxBackground {
     this.environmentSystem = new EnvironmentSystem();
     this.ambientLife = new AmbientLifeRenderer();
     this.map = getMap(DEFAULT_MAP_ID);
+    this.externalSkyEnabled = false;
     this._skyGradients = new Map();
     this._groundGradients = new Map();
     this._tintGradients = new Map();
@@ -171,6 +172,10 @@ export class ParallaxBackground {
       : null;
   }
 
+  setExternalSkyEnabled(enabled) {
+    this.externalSkyEnabled = Boolean(enabled);
+  }
+
   reset(score = 0) {
     this.cloudOffset = 0;
     this.farOffset = 0;
@@ -212,6 +217,18 @@ export class ParallaxBackground {
         }
         return;
       }
+    }
+
+    if (this.externalSkyEnabled) {
+      this.renderMapLighting(ctx);
+      if (environment === ENVIRONMENTS.NIGHT || this.map.theme === 'night') {
+        this.renderNightDetails(ctx);
+      }
+      this.renderClouds(ctx, environment);
+      this.renderDistantScenery(ctx);
+      this.renderMidgroundScenery(ctx);
+      this.renderMapDetails(ctx);
+      return;
     }
 
     this.renderSky(ctx, environment);

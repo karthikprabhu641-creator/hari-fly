@@ -20,6 +20,9 @@ import { ToastViewport } from '../ui/ToastViewport';
 export function GameView() {
   // Stable singleton engine instance
   const engine = useMemo(() => new GameEngine(), []);
+  const [environmentExposure, setEnvironmentExposure] = useState(
+    () => engine.getEnvironmentExposure()
+  );
 
   // React UI state synchronized through observer
   const { gameState, loadingProgress, score, bestScore, isNewBest, powerUps, coins, keys, nextContinueCost, selectedMapId, selectedGameModeId, restart, pause, resume, continueRun, goToMenu } = useGame(engine);
@@ -30,6 +33,10 @@ export function GameView() {
   const [startCountdown, setStartCountdown] = useState(null);
   const [isStarting, setIsStarting] = useState(false);
   const startTimersRef = React.useRef([]);
+
+  const handleEnvironmentExposureChange = (value) => {
+    setEnvironmentExposure(engine.setEnvironmentExposure(value));
+  };
 
   useEffect(() => () => {
     startTimersRef.current.forEach((timerId) => window.clearTimeout(timerId));
@@ -107,7 +114,9 @@ export function GameView() {
     >
       <ToastViewport />
       {/* 2D Canvas Gameplay Renderer — always present */}
-      {assetsDownloaded && <GameCanvas engine={engine} />}
+      {assetsDownloaded && (
+        <GameCanvas engine={engine} environmentActive={gameState !== 'MAIN_MENU'} />
+      )}
       {!assetsDownloaded && <AssetDownloadScreen onComplete={() => setAssetsDownloaded(true)} />}
       {startCountdown && (
         <div className="start-countdown" role="status" aria-live="assertive">
@@ -187,6 +196,8 @@ export function GameView() {
       {showSettings && (
         <AudioSettingsModal
           onClose={() => setShowSettings(false)}
+          environmentExposure={environmentExposure}
+          onEnvironmentExposureChange={handleEnvironmentExposureChange}
         />
       )}
     </div>

@@ -10,7 +10,11 @@ import { useAudio } from '../hooks/useAudio';
 import { audioManager } from '../audio/AudioManager';
 import { ClayIcon } from './ClayIcon';
 
-export function AudioSettingsModal({ onClose }) {
+export function AudioSettingsModal({
+  onClose,
+  environmentExposure,
+  onEnvironmentExposureChange,
+}) {
   const {
     bgmVolume,
     sfxVolume,
@@ -57,7 +61,7 @@ export function AudioSettingsModal({ onClose }) {
         </button>
 
         <h2 className="settings-title">SETTINGS</h2>
-        <p className="settings-subtitle">Sound & Music Settings</p>
+        <p className="settings-subtitle">Sound, Graphics & Accessibility</p>
 
         {/* Current Track Info */}
         {currentTrack && (
@@ -107,6 +111,24 @@ export function AudioSettingsModal({ onClose }) {
               onChange={(e) => setSfxVolume(parseFloat(e.target.value))}
               className="settings-slider"
               id="sfx-volume-slider"
+            />
+          </div>
+
+          <div className="settings-slider-row">
+            <div className="settings-slider-label">
+              <span>Environment Exposure</span>
+              <span>{environmentExposure.toFixed(2)}×</span>
+            </div>
+            <input
+              type="range"
+              min="0.5"
+              max="2"
+              step="0.05"
+              value={environmentExposure}
+              onChange={(event) => onEnvironmentExposureChange(Number(event.target.value))}
+              className="settings-slider"
+              id="environment-exposure-slider"
+              aria-label="Environment exposure"
             />
           </div>
         </div>

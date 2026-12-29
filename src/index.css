@@ -150,11 +150,22 @@ button:disabled {
 }
 
 /* Main Canvas */
+.game-environment-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
 .game-canvas {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
+  z-index: 1;
   display: block;
   touch-action: none;
   cursor: pointer;

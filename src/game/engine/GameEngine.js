@@ -22,6 +22,7 @@ import { ParallaxBackground } from '../renderer/ParallaxBackground';
 import { WeatherSystem } from '../renderer/WeatherSystem';
 import { PowerUpManager } from '../powerups/PowerUpManager';
 import { CanvasRenderer } from '../renderer/CanvasRenderer';
+import { clampEnvironmentExposure } from '../renderer/GameEnvironmentRenderer';
 import { Viewport } from './Viewport';
 import { GameLoop } from './GameLoop';
 import { assetManager } from '../../assets/AssetManager';
@@ -31,7 +32,10 @@ import { getSelectedGameModeId, GAME_MODES, saveSelectedGameMode } from '../../c
 import { isMobileDevice, isFullscreen, requestFullscreen } from '../../utils/device';
 import { showToast } from '../../utils/toast';
 import { vibrate } from '../../utils/haptics';
+import { safeStorage } from '../../utils/storage';
 import { getSelectedSkin, getSkinImage, SKINS, updateMissions } from '../../services/localProgressService';
+
+const ENVIRONMENT_EXPOSURE_KEY = 'renderer.environmentExposure';
 
 function getLogicalWidth(width, height) {
   if (width > height && height > 0) {
@@ -49,6 +53,10 @@ export class GameEngine {
     this.canvas = null;
     this.viewport = null;
     this.loop = null;
+    this.environmentRenderer = null;
+    this.environmentExposure = clampEnvironmentExposure(
+      safeStorage.getNumber(ENVIRONMENT_EXPOSURE_KEY, 1)
+    );
 
     // Subsystems
     this.fsm = new StateMachine(GAME_STATE.LOADING);
@@ -447,8 +455,33 @@ export class GameEngine {
     }
     this.parallaxBg.setMap(this.selectedMapId);
     this.weatherSystem.setMap(this.selectedMapId);
+    if (this.environmentRenderer) this.environmentRenderer.setMap(map);
     this.obstacleManager.setMap(this.selectedMapId);
     this.notifyUI();
+  }
+
+  setEnvironmentRenderer(renderer) {
+    this.environmentRenderer = renderer;
+    if (!renderer) return;
+    renderer.setExposure(this.environmentExposure);
+    renderer.setMap(getMap(this.selectedMapId));
+  }
+
+  setEnvironmentExposure(value) {
+    this.environmentExposure = clampEnvironmentExposure(value);
+    safeStorage.setNumber(ENVIRONMENT_EXPOSURE_KEY, this.environmentExposure);
+    if (this.environmentRenderer) {
+      this.environmentRenderer.setExposure(this.environmentExposure);
+    }
+    return this.environmentExposure;
+  }
+
+  getEnvironmentExposure() {
+    return this.environmentExposure;
+  }
+
+  setExternalSkyEnabled(enabled) {
+    this.parallaxBg.setExternalSkyEnabled(enabled);
   }
 
   setGameMode(modeId, notify = true) {

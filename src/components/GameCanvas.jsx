@@ -5,9 +5,11 @@
  */
 
 import React, { useRef, useEffect } from 'react';
+import { GameEnvironmentRenderer } from '../game/renderer/GameEnvironmentRenderer';
 
-export function GameCanvas({ engine }) {
+export function GameCanvas({ engine, environmentActive }) {
   const canvasRef = useRef(null);
+  const environmentCanvasRef = useRef(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -50,11 +52,75 @@ export function GameCanvas({ engine }) {
     };
   }, [engine]);
 
+  useEffect(() => {
+    const canvas = environmentCanvasRef.current;
+    if (!canvas || !engine || !environmentActive) {
+      if (engine) {
+        engine.setEnvironmentRenderer(null);
+        engine.setExternalSkyEnabled(false);
+      }
+      return undefined;
+    }
+
+    let environmentRenderer;
+    try {
+      environmentRenderer = new GameEnvironmentRenderer(canvas, {
+        exposure: engine.getEnvironmentExposure(),
+        onReady: () => engine.setExternalSkyEnabled(true),
+        onError: (error) => {
+          console.error('Unable to load the Poly Haven gameplay HDRI.', error);
+          engine.setExternalSkyEnabled(false);
+        },
+      });
+      engine.setEnvironmentRenderer(environmentRenderer);
+    } catch (error) {
+      console.error('Unable to initialize the 3D gameplay environment.', error);
+      engine.setExternalSkyEnabled(false);
+      return undefined;
+    }
+
+    const container = canvas.parentElement || document.body;
+    environmentRenderer.resize(container.clientWidth, container.clientHeight);
+    let resizeObserver = null;
+    if (window.ResizeObserver) {
+      resizeObserver = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          const { width, height } = entry.contentRect;
+          environmentRenderer.resize(width, height);
+        }
+      });
+      resizeObserver.observe(container);
+    }
+
+    const handleResize = () => {
+      const currentContainer = canvas.parentElement || document.body;
+      environmentRenderer.resize(currentContainer.clientWidth, currentContainer.clientHeight);
+    };
+    window.addEventListener('resize', handleResize);
+    window.addEventListener('orientationchange', handleResize);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('orientationchange', handleResize);
+      if (resizeObserver) resizeObserver.disconnect();
+      engine.setEnvironmentRenderer(null);
+      engine.setExternalSkyEnabled(false);
+      environmentRenderer.dispose();
+    };
+  }, [engine, environmentActive]);
+
   return (
-    <canvas
-      ref={canvasRef}
-      className="game-canvas"
-      id="game-canvas"
-    />
+    <>
+      <canvas
+        ref={environmentCanvasRef}
+        className="game-environment-canvas"
+        aria-hidden="true"
+      />
+      <canvas
+        ref={canvasRef}
+        className="game-canvas"
+        id="game-canvas"
+      />
+    </>
   );
 }
