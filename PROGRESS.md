@@ -77,3 +77,4 @@
 - 2026-12-29 - Added low-opacity, cached radial lighting for Sunset Valley, Night City, and Volcano plus subtle animated underwater caustics. Effects render within the background pass before clouds, obstacles, hazards, and the player; caustic animation pauses when reduced motion disables world scrolling.
 - 2026-12-29 - Added cached, map-themed obstacle bevels and hazard textures with restrained edge shading, highlights, and material details. Rendering changes do not modify obstacle or hazard hitboxes.
 - 2026-12-29 - Refined rain, snow, fog, and ambient particles with map-specific densities/colors, depth-scaled sizes and speeds, gentle drift, and background-first layering. Reduced-motion mode suppresses moving weather and gameplay particles while retaining static fog.
+- 2026-12-29 - Replaced the rounded, overlapping in-game cloud puffs with broad shaded cloud banks and subtle wisps, retaining each map's palette and cached sprite rendering.

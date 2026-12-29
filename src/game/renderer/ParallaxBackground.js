@@ -13,9 +13,9 @@ import { getCachedCanvas } from './CanvasCache';
 import { assetManager } from '../../assets/AssetManager';
 
 const CLOUD_TEMPLATES = [
-  { x: -72, y: 74, w: 210, h: 106, speed: 0.54 },
-  { x: 112, y: 145, w: 248, h: 124, speed: 0.78 },
-  { x: 302, y: 63, w: 188, h: 96, speed: 1.02 },
+  { x: -104, y: 78, w: 274, h: 88, speed: 0.38 },
+  { x: 108, y: 158, w: 316, h: 102, speed: 0.56 },
+  { x: 302, y: 58, w: 246, h: 82, speed: 0.74 },
 ];
 
 const DEFAULT_CLOUD_STYLE = {
@@ -631,50 +631,74 @@ export class ParallaxBackground {
 
   drawCloudSprite(cloudCtx, style) {
     const rgba = (color, alpha) => `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${alpha})`;
-    const baseGradient = cloudCtx.createLinearGradient(0, 38, 0, 150);
-    baseGradient.addColorStop(0, rgba(style.highlight, 0.18));
-    baseGradient.addColorStop(0.36, rgba(style.body, 0.72));
-    baseGradient.addColorStop(0.76, rgba(style.shadow, 0.6));
-    baseGradient.addColorStop(1, rgba(style.shadow, 0));
-    cloudCtx.fillStyle = baseGradient;
-    cloudCtx.beginPath();
-    cloudCtx.ellipse(192, 106, 175, 42, 0, 0, Math.PI * 2);
-    cloudCtx.fill();
-
-    const puffs = [
-      [27, 86, 35, 26], [57, 71, 40, 35], [95, 57, 46, 43],
-      [139, 73, 43, 37], [180, 53, 47, 45], [225, 65, 48, 41],
-      [272, 75, 43, 34], [316, 87, 38, 27], [352, 96, 27, 22],
-    ];
-
-    for (let i = 0; i < puffs.length; i += 1) {
-      const [x, y, radiusX, radiusY] = puffs[i];
-      const gradient = cloudCtx.createRadialGradient(
-        x - radiusX * 0.2,
-        y - radiusY * 0.3,
-        1,
-        x,
-        y,
-        radiusX * 1.45
-      );
-      gradient.addColorStop(0, rgba(style.highlight, 0.92));
-      gradient.addColorStop(0.42, rgba(style.body, 0.86));
-      gradient.addColorStop(0.78, rgba(style.shadow, 0.62));
-      gradient.addColorStop(1, rgba(style.shadow, 0));
-      cloudCtx.fillStyle = gradient;
+    const traceCloud = () => {
       cloudCtx.beginPath();
-      cloudCtx.ellipse(x, y, radiusX, radiusY, 0, 0, Math.PI * 2);
-      cloudCtx.fill();
+      cloudCtx.moveTo(14, 111);
+      cloudCtx.bezierCurveTo(27, 93, 46, 89, 68, 91);
+      cloudCtx.bezierCurveTo(82, 75, 102, 69, 123, 75);
+      cloudCtx.bezierCurveTo(143, 57, 164, 54, 185, 66);
+      cloudCtx.bezierCurveTo(205, 46, 228, 43, 250, 58);
+      cloudCtx.bezierCurveTo(272, 54, 290, 64, 301, 79);
+      cloudCtx.bezierCurveTo(326, 72, 347, 82, 352, 96);
+      cloudCtx.bezierCurveTo(373, 100, 379, 114, 357, 122);
+      cloudCtx.bezierCurveTo(290, 136, 105, 137, 31, 126);
+      cloudCtx.bezierCurveTo(16, 123, 9, 117, 14, 111);
+      cloudCtx.closePath();
+    };
+
+    cloudCtx.save();
+    traceCloud();
+    cloudCtx.clip();
+
+    const baseGradient = cloudCtx.createLinearGradient(0, 47, 0, 139);
+    baseGradient.addColorStop(0, rgba(style.highlight, 0.52));
+    baseGradient.addColorStop(0.2, rgba(style.highlight, 0.32));
+    baseGradient.addColorStop(0.52, rgba(style.body, 0.78));
+    baseGradient.addColorStop(0.82, rgba(style.shadow, 0.56));
+    baseGradient.addColorStop(1, rgba(style.shadow, 0.16));
+    cloudCtx.fillStyle = baseGradient;
+    cloudCtx.fillRect(0, 38, 384, 112);
+
+    const diffuseLight = cloudCtx.createRadialGradient(167, 73, 8, 177, 80, 166);
+    diffuseLight.addColorStop(0, rgba(style.highlight, 0.34));
+    diffuseLight.addColorStop(0.62, rgba(style.body, 0.12));
+    diffuseLight.addColorStop(1, rgba(style.body, 0));
+    cloudCtx.fillStyle = diffuseLight;
+    cloudCtx.fillRect(0, 38, 384, 112);
+
+    const underside = cloudCtx.createLinearGradient(0, 89, 0, 136);
+    underside.addColorStop(0, rgba(style.shadow, 0));
+    underside.addColorStop(1, rgba(style.shadow, 0.46));
+    cloudCtx.fillStyle = underside;
+    cloudCtx.fillRect(0, 84, 384, 60);
+
+    const wispGradient = cloudCtx.createLinearGradient(18, 0, 366, 0);
+    wispGradient.addColorStop(0, rgba(style.shadow, 0));
+    wispGradient.addColorStop(0.28, rgba(style.highlight, 0.15));
+    wispGradient.addColorStop(0.68, rgba(style.body, 0.16));
+    wispGradient.addColorStop(1, rgba(style.shadow, 0));
+    cloudCtx.strokeStyle = wispGradient;
+    cloudCtx.lineCap = 'round';
+    for (let wisp = 0; wisp < 4; wisp += 1) {
+      const y = 81 + wisp * 10;
+      cloudCtx.globalAlpha = 0.48 - wisp * 0.07;
+      cloudCtx.lineWidth = 7 - wisp;
+      cloudCtx.beginPath();
+      cloudCtx.moveTo(20, y + 8);
+      cloudCtx.bezierCurveTo(108, y - 10, 242, y + 13, 364, y - 4);
+      cloudCtx.stroke();
     }
 
     if (style.glow) {
-      const glow = cloudCtx.createRadialGradient(192, 148, 0, 192, 148, 136);
-      glow.addColorStop(0, rgba(style.glow, 0.42));
+      const glow = cloudCtx.createRadialGradient(192, 127, 0, 192, 127, 138);
+      glow.addColorStop(0, rgba(style.glow, 0.24));
       glow.addColorStop(1, rgba(style.glow, 0));
+      cloudCtx.globalAlpha = 0.72;
       cloudCtx.fillStyle = glow;
-      cloudCtx.fillRect(0, 80, 384, 80);
+      cloudCtx.fillRect(0, 80, 384, 70);
     }
 
+    cloudCtx.restore();
   }
 
   renderMapSpecificMidground(ctx) {
