@@ -57,6 +57,8 @@ export class GameEngine {
     this.physicsSystem = new PhysicsSystem();
     this.collisionSystem = new CollisionSystem();
     this.weatherSystem = new WeatherSystem({ width: this.logicalWidth });
+    this.weatherSystem.setReducedMotion(audioManager.reduceMotion);
+    this.particleSystem.setReducedMotion(audioManager.reduceMotion);
     this.powerUpManager = new PowerUpManager({
       viewportWidth: this.logicalWidth,
       onChange: () => this.notifyUI(),
@@ -479,6 +481,8 @@ export class GameEngine {
 
     // 1. Update visual effects & particles (always active)
     this.canvasRenderer.updateVFX(dt);
+    this.weatherSystem.setReducedMotion(audioManager.reduceMotion);
+    this.particleSystem.setReducedMotion(audioManager.reduceMotion);
     if (!audioManager.reduceMotion) this.weatherSystem.update(dt);
     this.particleSystem.update(dt);
     this.player.updateAnimation(dt);

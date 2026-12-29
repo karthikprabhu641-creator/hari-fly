@@ -80,6 +80,9 @@ export class CanvasRenderer {
     // 3. Render Background (Sky, Clouds, Distant Hills)
     this.parallaxBg.render(ctx);
 
+    // Atmospheric effects sit behind obstacles and the player for contrast.
+    this.weatherSystem.render(ctx);
+
     // 4. Render Obstacles (Pipes)
     obstacleManager.render(ctx);
 
@@ -87,8 +90,7 @@ export class CanvasRenderer {
     this.parallaxBg.renderGround(ctx);
     this.parallaxBg.renderForeground(ctx);
 
-    // 6. Weather and collectibles remain canvas-only gameplay layers.
-    this.weatherSystem.render(ctx);
+    // 6. Collectibles remain canvas-only gameplay layers.
     this.collectibleManager.render(ctx);
     this.powerUpManager.render(ctx);
 
