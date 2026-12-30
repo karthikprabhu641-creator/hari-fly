@@ -22,7 +22,11 @@ import { ParallaxBackground } from '../renderer/ParallaxBackground';
 import { WeatherSystem } from '../renderer/WeatherSystem';
 import { PowerUpManager } from '../powerups/PowerUpManager';
 import { CanvasRenderer } from '../renderer/CanvasRenderer';
-import { clampEnvironmentExposure } from '../renderer/GameEnvironmentRenderer';
+import {
+  clampEnvironmentExposure,
+  clampEnvironmentMaterialSettings,
+  getDefaultEnvironmentMaterialSettings,
+} from '../renderer/GameEnvironmentRenderer';
 import { Viewport } from './Viewport';
 import { GameLoop } from './GameLoop';
 import { assetManager } from '../../assets/AssetManager';
@@ -36,6 +40,11 @@ import { safeStorage } from '../../utils/storage';
 import { getSelectedSkin, getSkinImage, SKINS, updateMissions } from '../../services/localProgressService';
 
 const ENVIRONMENT_EXPOSURE_KEY = 'renderer.environmentExposure';
+const ENVIRONMENT_MATERIAL_STORAGE_KEYS = {
+  displacementScale: 'renderer.displacementScale',
+  roughness: 'renderer.roughness',
+  aoIntensity: 'renderer.aoIntensity',
+};
 
 function getLogicalWidth(width, height) {
   if (width > height && height > 0) {
@@ -56,6 +65,15 @@ export class GameEngine {
     this.environmentRenderer = null;
     this.environmentExposure = clampEnvironmentExposure(
       safeStorage.getNumber(ENVIRONMENT_EXPOSURE_KEY, 1)
+    );
+    const materialDefaults = getDefaultEnvironmentMaterialSettings();
+    this.environmentMaterialSettings = clampEnvironmentMaterialSettings(
+      Object.fromEntries(
+        Object.entries(ENVIRONMENT_MATERIAL_STORAGE_KEYS).map(([setting, key]) => [
+          setting,
+          safeStorage.getNumber(key, materialDefaults[setting]),
+        ])
+      )
     );
 
     // Subsystems
@@ -464,6 +482,7 @@ export class GameEngine {
     this.environmentRenderer = renderer;
     if (!renderer) return;
     renderer.setExposure(this.environmentExposure);
+    renderer.setMaterialSettings(this.environmentMaterialSettings);
     renderer.setMap(getMap(this.selectedMapId));
   }
 
@@ -478,6 +497,24 @@ export class GameEngine {
 
   getEnvironmentExposure() {
     return this.environmentExposure;
+  }
+
+  setEnvironmentMaterialSettings(settings) {
+    this.environmentMaterialSettings = clampEnvironmentMaterialSettings({
+      ...this.environmentMaterialSettings,
+      ...settings,
+    });
+    Object.entries(ENVIRONMENT_MATERIAL_STORAGE_KEYS).forEach(([setting, key]) => {
+      safeStorage.setNumber(key, this.environmentMaterialSettings[setting]);
+    });
+    if (this.environmentRenderer) {
+      this.environmentRenderer.setMaterialSettings(this.environmentMaterialSettings);
+    }
+    return { ...this.environmentMaterialSettings };
+  }
+
+  getEnvironmentMaterialSettings() {
+    return { ...this.environmentMaterialSettings };
   }
 
   setExternalSkyEnabled(enabled) {

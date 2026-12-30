@@ -14,6 +14,8 @@ export function AudioSettingsModal({
   onClose,
   environmentExposure,
   onEnvironmentExposureChange,
+  environmentMaterialSettings,
+  onEnvironmentMaterialSettingsChange,
 }) {
   const {
     bgmVolume,
@@ -129,6 +131,66 @@ export function AudioSettingsModal({
               className="settings-slider"
               id="environment-exposure-slider"
               aria-label="Environment exposure"
+            />
+          </div>
+
+          <div className="settings-slider-row">
+            <div className="settings-slider-label">
+              <span>Terrain Displacement</span>
+              <span>{environmentMaterialSettings.displacementScale.toFixed(2)}</span>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="1.5"
+              step="0.05"
+              value={environmentMaterialSettings.displacementScale}
+              onChange={(event) => onEnvironmentMaterialSettingsChange({
+                displacementScale: Number(event.target.value),
+              })}
+              className="settings-slider"
+              id="terrain-displacement-slider"
+              aria-label="Terrain displacement"
+            />
+          </div>
+
+          <div className="settings-slider-row">
+            <div className="settings-slider-label">
+              <span>Surface Roughness</span>
+              <span>{Math.round(environmentMaterialSettings.roughness * 100)}%</span>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.01"
+              value={environmentMaterialSettings.roughness}
+              onChange={(event) => onEnvironmentMaterialSettingsChange({
+                roughness: Number(event.target.value),
+              })}
+              className="settings-slider"
+              id="terrain-roughness-slider"
+              aria-label="Surface roughness"
+            />
+          </div>
+
+          <div className="settings-slider-row">
+            <div className="settings-slider-label">
+              <span>Ambient Occlusion</span>
+              <span>{environmentMaterialSettings.aoIntensity.toFixed(2)}×</span>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="2"
+              step="0.05"
+              value={environmentMaterialSettings.aoIntensity}
+              onChange={(event) => onEnvironmentMaterialSettingsChange({
+                aoIntensity: Number(event.target.value),
+              })}
+              className="settings-slider"
+              id="terrain-ao-slider"
+              aria-label="Ambient occlusion intensity"
             />
           </div>
         </div>

@@ -23,6 +23,9 @@ export function GameView() {
   const [environmentExposure, setEnvironmentExposure] = useState(
     () => engine.getEnvironmentExposure()
   );
+  const [environmentMaterialSettings, setEnvironmentMaterialSettings] = useState(
+    () => engine.getEnvironmentMaterialSettings()
+  );
 
   // React UI state synchronized through observer
   const { gameState, loadingProgress, score, bestScore, isNewBest, powerUps, coins, keys, nextContinueCost, selectedMapId, selectedGameModeId, restart, pause, resume, continueRun, goToMenu } = useGame(engine);
@@ -36,6 +39,10 @@ export function GameView() {
 
   const handleEnvironmentExposureChange = (value) => {
     setEnvironmentExposure(engine.setEnvironmentExposure(value));
+  };
+
+  const handleEnvironmentMaterialSettingsChange = (settings) => {
+    setEnvironmentMaterialSettings(engine.setEnvironmentMaterialSettings(settings));
   };
 
   useEffect(() => () => {
@@ -198,6 +205,8 @@ export function GameView() {
           onClose={() => setShowSettings(false)}
           environmentExposure={environmentExposure}
           onEnvironmentExposureChange={handleEnvironmentExposureChange}
+          environmentMaterialSettings={environmentMaterialSettings}
+          onEnvironmentMaterialSettingsChange={handleEnvironmentMaterialSettingsChange}
         />
       )}
     </div>

@@ -2,16 +2,20 @@ import {
   ACESFilmicToneMapping,
   Color,
   DirectionalLight,
+  DataTexture,
   EquirectangularReflectionMapping,
   Mesh,
-  MeshStandardMaterial,
+  MeshPhysicalMaterial,
   PCFSoftShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
   PMREMGenerator,
+  RGBAFormat,
+  RepeatWrapping,
   Scene,
   SphereGeometry,
   SRGBColorSpace,
+  UnsignedByteType,
   WebGLRenderer,
 } from 'three';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
@@ -20,6 +24,75 @@ import { DEFAULT_MAP_ID, getMap } from '../../config/mapConfig';
 
 const EXPOSURE_MIN = 0.5;
 const EXPOSURE_MAX = 2;
+const MATERIAL_SETTINGS_DEFAULTS = Object.freeze({
+  displacementScale: 0.85,
+  roughness: 0.88,
+  aoIntensity: 0.8,
+});
+const MATERIAL_SETTING_RANGES = {
+  displacementScale: [0, 1.5],
+  roughness: [0, 1],
+  aoIntensity: [0, 2],
+};
+
+function createSurfaceMaps() {
+  const width = 256;
+  const height = 256;
+  const createTexture = (sample) => {
+    const data = new Uint8Array(width * height * 4);
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        const u = x / width;
+        const v = y / height;
+        const index = (y * width + x) * 4;
+        const value = Math.round(sample(u, v));
+        data[index] = value;
+        data[index + 1] = value;
+        data[index + 2] = value;
+        data[index + 3] = 255;
+      }
+    }
+
+    const texture = new DataTexture(data, width, height, RGBAFormat, UnsignedByteType);
+    texture.wrapS = RepeatWrapping;
+    texture.wrapT = RepeatWrapping;
+    texture.needsUpdate = true;
+    return texture;
+  };
+  const tau = Math.PI * 2;
+
+  return {
+    displacement: createTexture((u, v) => (
+      128
+      + Math.sin(tau * u * 3) * Math.cos(tau * v * 2) * 26
+      + Math.sin(tau * (u * 7 + v * 5)) * 12
+      + Math.cos(tau * (u * 13 - v * 11)) * 5
+    )),
+    roughness: createTexture((u, v) => (
+      150 + Math.sin(tau * u * 17) * Math.cos(tau * v * 13) * 43
+      + Math.sin(tau * (u * 31 + v * 29)) * 24
+    )),
+    ao: createTexture((u, v) => (
+      176 - Math.max(0, Math.sin(tau * u * 5) * Math.cos(tau * v * 4)) * 64
+      + Math.sin(tau * (u * 19 - v * 17)) * 14
+    )),
+  };
+}
+
+export function clampEnvironmentMaterialSettings(settings = {}) {
+  return Object.fromEntries(
+    Object.entries(MATERIAL_SETTING_RANGES).map(([key, [min, max]]) => {
+      const value = Number(settings[key]);
+      return [key, Number.isFinite(value)
+        ? Math.max(min, Math.min(max, value))
+        : MATERIAL_SETTINGS_DEFAULTS[key]];
+    })
+  );
+}
+
+export function getDefaultEnvironmentMaterialSettings() {
+  return { ...MATERIAL_SETTINGS_DEFAULTS };
+}
 
 export function clampEnvironmentExposure(value) {
   return Math.max(EXPOSURE_MIN, Math.min(EXPOSURE_MAX, Number(value) || 1));
@@ -36,6 +109,7 @@ export class GameEnvironmentRenderer {
     this.environmentTarget = null;
     this.width = 1;
     this.height = 1;
+    this.materialSettings = getDefaultEnvironmentMaterialSettings();
 
     this.renderer = new WebGLRenderer({
       canvas,
@@ -43,6 +117,7 @@ export class GameEnvironmentRenderer {
       alpha: false,
       powerPreference: 'low-power',
     });
+    this.surfaceMaps = createSurfaceMaps();
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.outputColorSpace = SRGBColorSpace;
     this.renderer.toneMapping = ACESFilmicToneMapping;
@@ -75,22 +150,32 @@ export class GameEnvironmentRenderer {
     this.keyLight.shadow.radius = 4;
     this.scene.add(this.keyLight, this.keyLight.target);
 
-    this.groundGeometry = new PlaneGeometry(180, 130);
+    this.groundGeometry = new PlaneGeometry(180, 130, 120, 88);
     this.groundGeometry.rotateX(-Math.PI / 2);
-    this.groundMaterial = new MeshStandardMaterial({
+    this.groundGeometry.setAttribute('uv2', this.groundGeometry.attributes.uv);
+    this.groundMaterial = new MeshPhysicalMaterial({
       color: '#49684f',
-      roughness: 0.96,
+      roughness: this.materialSettings.roughness,
       metalness: 0,
+      displacementMap: this.surfaceMaps.displacement,
+      displacementScale: this.materialSettings.displacementScale,
+      displacementBias: -this.materialSettings.displacementScale / 2,
+      roughnessMap: this.surfaceMaps.roughness,
+      aoMap: this.surfaceMaps.ao,
+      aoMapIntensity: this.materialSettings.aoIntensity,
+      clearcoat: 0,
+      clearcoatRoughness: 0.4,
     });
     this.ground = new Mesh(this.groundGeometry, this.groundMaterial);
     this.ground.position.y = -10;
     this.ground.receiveShadow = true;
     this.scene.add(this.ground);
 
-    this.hillGeometry = new SphereGeometry(1, 24, 14);
+    this.hillGeometry = new SphereGeometry(1, 80, 56);
+    this.hillGeometry.setAttribute('uv2', this.hillGeometry.attributes.uv);
     this.hillMaterials = [
-      new MeshStandardMaterial({ color: '#527b61', roughness: 1 }),
-      new MeshStandardMaterial({ color: '#345747', roughness: 1 }),
+      this.createTerrainMaterial('#527b61'),
+      this.createTerrainMaterial('#345747'),
     ];
     this.hills = [
       { mesh: new Mesh(this.hillGeometry, this.hillMaterials[0]), x: -18, y: -11.8, z: -13, sx: 20, sy: 4.2, sz: 8 },
@@ -106,6 +191,7 @@ export class GameEnvironmentRenderer {
     });
 
     this.setMap(getMap(DEFAULT_MAP_ID));
+    this.setMaterialSettings(this.materialSettings);
     this.render();
 
     new HDRLoader().load(
@@ -147,10 +233,48 @@ export class GameEnvironmentRenderer {
     this.render();
   }
 
+  createTerrainMaterial(color) {
+    return new MeshPhysicalMaterial({
+      color,
+      roughness: this.materialSettings.roughness,
+      metalness: 0,
+      displacementMap: this.surfaceMaps.displacement,
+      displacementScale: this.materialSettings.displacementScale,
+      displacementBias: -this.materialSettings.displacementScale / 2,
+      roughnessMap: this.surfaceMaps.roughness,
+      aoMap: this.surfaceMaps.ao,
+      aoMapIntensity: this.materialSettings.aoIntensity,
+      clearcoat: 0,
+      clearcoatRoughness: 0.32,
+    });
+  }
+
+  setMaterialSettings(settings) {
+    this.materialSettings = clampEnvironmentMaterialSettings({
+      ...this.materialSettings,
+      ...settings,
+    });
+    [this.groundMaterial, ...this.hillMaterials].forEach((material) => {
+      material.displacementScale = this.materialSettings.displacementScale;
+      material.displacementBias = -this.materialSettings.displacementScale / 2;
+      material.roughness = this.materialSettings.roughness;
+      material.aoMapIntensity = this.materialSettings.aoIntensity;
+    });
+    this.render();
+    return { ...this.materialSettings };
+  }
+
   setMap(map) {
     this.groundMaterial.color.set(map.ground[1]);
     this.hillMaterials[0].color.set(map.land);
     this.hillMaterials[1].color.set(map.ground[1]);
+    const clearcoat = map.id === 'ocean' ? 0.72
+      : map.id === 'volcano' ? 0.4
+        : map.theme === 'snow' || map.id === 'christmas' ? 0.28
+          : 0;
+    [this.groundMaterial, ...this.hillMaterials].forEach((material) => {
+      material.clearcoat = clearcoat;
+    });
     const isNight = map.theme === 'night';
     const isVolcanic = map.theme === 'volcanic';
     this.scene.backgroundIntensity = isNight ? 0.32 : isVolcanic ? 0.5 : 0.82;
@@ -173,6 +297,7 @@ export class GameEnvironmentRenderer {
     this.groundMaterial.dispose();
     this.hillGeometry.dispose();
     this.hillMaterials.forEach((material) => material.dispose());
+    Object.values(this.surfaceMaps).forEach((texture) => texture.dispose());
     this.renderer.dispose();
   }
 }
