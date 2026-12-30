@@ -147,6 +147,8 @@ export class ParallaxBackground {
   }
 
   render(ctx) {
+    if (this.externalSkyEnabled) return;
+
     const transition = this.environmentSystem.getTransition();
 
     if (transition.isTransitioning) {
@@ -318,6 +320,8 @@ export class ParallaxBackground {
   }
 
   renderForeground(ctx) {
+    if (this.externalSkyEnabled) return;
+
     const sprite = this.getScenerySprite('foreground');
     if (!sprite) return;
     this.drawScrollingLayer(ctx, sprite, this.nearOffset, this.groundY);
@@ -475,6 +479,8 @@ export class ParallaxBackground {
   }
 
   renderGround(ctx) {
+    if (this.externalSkyEnabled) return;
+
     ctx.save();
 
     let dirtGrad = this._groundGradients.get(this.map.id);
