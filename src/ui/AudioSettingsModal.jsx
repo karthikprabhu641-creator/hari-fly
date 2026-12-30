@@ -16,6 +16,8 @@ export function AudioSettingsModal({
   onEnvironmentExposureChange,
   environmentMaterialSettings,
   onEnvironmentMaterialSettingsChange,
+  environmentReflectionSettings,
+  onEnvironmentReflectionSettingsChange,
 }) {
   const {
     bgmVolume,
@@ -191,6 +193,45 @@ export function AudioSettingsModal({
               className="settings-slider"
               id="terrain-ao-slider"
               aria-label="Ambient occlusion intensity"
+            />
+          </div>
+
+          <div className="settings-toggle-list settings-reflection-toggle" aria-label="Reflection settings">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={environmentReflectionSettings.enabled}
+              className={`settings-toggle-row${environmentReflectionSettings.enabled ? ' is-enabled' : ''}`}
+              onClick={() => onEnvironmentReflectionSettingsChange({
+                enabled: !environmentReflectionSettings.enabled,
+              })}
+              id="wet-reflection-toggle"
+            >
+              <span>Wet Floor Reflections</span>
+              <span className="settings-toggle-track" aria-hidden="true">
+                <span className="settings-toggle-thumb" />
+              </span>
+            </button>
+          </div>
+
+          <div className="settings-slider-row">
+            <div className="settings-slider-label">
+              <span>Reflection Strength</span>
+              <span>{Math.round(environmentReflectionSettings.strength * 100)}%</span>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.05"
+              value={environmentReflectionSettings.strength}
+              onChange={(event) => onEnvironmentReflectionSettingsChange({
+                strength: Number(event.target.value),
+              })}
+              className="settings-slider"
+              id="wet-reflection-strength-slider"
+              aria-label="Wet floor reflection strength"
+              disabled={!environmentReflectionSettings.enabled}
             />
           </div>
         </div>

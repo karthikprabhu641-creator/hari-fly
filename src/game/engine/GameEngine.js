@@ -25,7 +25,9 @@ import { CanvasRenderer } from '../renderer/CanvasRenderer';
 import {
   clampEnvironmentExposure,
   clampEnvironmentMaterialSettings,
+  clampEnvironmentReflectionSettings,
   getDefaultEnvironmentMaterialSettings,
+  getDefaultEnvironmentReflectionSettings,
 } from '../renderer/GameEnvironmentRenderer';
 import { Viewport } from './Viewport';
 import { GameLoop } from './GameLoop';
@@ -44,6 +46,10 @@ const ENVIRONMENT_MATERIAL_STORAGE_KEYS = {
   displacementScale: 'renderer.displacementScale',
   roughness: 'renderer.roughness',
   aoIntensity: 'renderer.aoIntensity',
+};
+const ENVIRONMENT_REFLECTION_STORAGE_KEYS = {
+  enabled: 'renderer.wetReflectionEnabled',
+  strength: 'renderer.wetReflectionStrength',
 };
 
 function getLogicalWidth(width, height) {
@@ -75,6 +81,17 @@ export class GameEngine {
         ])
       )
     );
+    const reflectionDefaults = getDefaultEnvironmentReflectionSettings();
+    this.environmentReflectionSettings = clampEnvironmentReflectionSettings({
+      enabled: safeStorage.getBoolean(
+        ENVIRONMENT_REFLECTION_STORAGE_KEYS.enabled,
+        reflectionDefaults.enabled
+      ),
+      strength: safeStorage.getNumber(
+        ENVIRONMENT_REFLECTION_STORAGE_KEYS.strength,
+        reflectionDefaults.strength
+      ),
+    });
 
     // Subsystems
     this.fsm = new StateMachine(GAME_STATE.LOADING);
@@ -483,6 +500,7 @@ export class GameEngine {
     if (!renderer) return;
     renderer.setExposure(this.environmentExposure);
     renderer.setMaterialSettings(this.environmentMaterialSettings);
+    renderer.setReflectionSettings(this.environmentReflectionSettings);
     renderer.setMap(getMap(this.selectedMapId));
   }
 
@@ -515,6 +533,29 @@ export class GameEngine {
 
   getEnvironmentMaterialSettings() {
     return { ...this.environmentMaterialSettings };
+  }
+
+  setEnvironmentReflectionSettings(settings) {
+    this.environmentReflectionSettings = clampEnvironmentReflectionSettings({
+      ...this.environmentReflectionSettings,
+      ...settings,
+    });
+    safeStorage.setBoolean(
+      ENVIRONMENT_REFLECTION_STORAGE_KEYS.enabled,
+      this.environmentReflectionSettings.enabled
+    );
+    safeStorage.setNumber(
+      ENVIRONMENT_REFLECTION_STORAGE_KEYS.strength,
+      this.environmentReflectionSettings.strength
+    );
+    if (this.environmentRenderer) {
+      this.environmentRenderer.setReflectionSettings(this.environmentReflectionSettings);
+    }
+    return { ...this.environmentReflectionSettings };
+  }
+
+  getEnvironmentReflectionSettings() {
+    return { ...this.environmentReflectionSettings };
   }
 
   setExternalSkyEnabled(enabled) {

@@ -26,6 +26,9 @@ export function GameView() {
   const [environmentMaterialSettings, setEnvironmentMaterialSettings] = useState(
     () => engine.getEnvironmentMaterialSettings()
   );
+  const [environmentReflectionSettings, setEnvironmentReflectionSettings] = useState(
+    () => engine.getEnvironmentReflectionSettings()
+  );
 
   // React UI state synchronized through observer
   const { gameState, loadingProgress, score, bestScore, isNewBest, powerUps, coins, keys, nextContinueCost, selectedMapId, selectedGameModeId, restart, pause, resume, continueRun, goToMenu } = useGame(engine);
@@ -43,6 +46,10 @@ export function GameView() {
 
   const handleEnvironmentMaterialSettingsChange = (settings) => {
     setEnvironmentMaterialSettings(engine.setEnvironmentMaterialSettings(settings));
+  };
+
+  const handleEnvironmentReflectionSettingsChange = (settings) => {
+    setEnvironmentReflectionSettings(engine.setEnvironmentReflectionSettings(settings));
   };
 
   useEffect(() => () => {
@@ -207,6 +214,8 @@ export function GameView() {
           onEnvironmentExposureChange={handleEnvironmentExposureChange}
           environmentMaterialSettings={environmentMaterialSettings}
           onEnvironmentMaterialSettingsChange={handleEnvironmentMaterialSettingsChange}
+          environmentReflectionSettings={environmentReflectionSettings}
+          onEnvironmentReflectionSettingsChange={handleEnvironmentReflectionSettingsChange}
         />
       )}
     </div>

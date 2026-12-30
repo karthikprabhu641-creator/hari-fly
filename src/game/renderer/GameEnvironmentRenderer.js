@@ -16,9 +16,11 @@ import {
   SphereGeometry,
   SRGBColorSpace,
   UnsignedByteType,
+  Vector2,
   WebGLRenderer,
 } from 'three';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
 import hdriUrl from '../../assets/environment/kloofendal_48d_partly_cloudy_1k.hdr?url';
 import { DEFAULT_MAP_ID, getMap } from '../../config/mapConfig';
 
@@ -33,6 +35,46 @@ const MATERIAL_SETTING_RANGES = {
   displacementScale: [0, 1.5],
   roughness: [0, 1],
   aoIntensity: [0, 2],
+};
+const REFLECTION_SETTINGS_DEFAULTS = Object.freeze({
+  enabled: true,
+  strength: 0.7,
+});
+const REFLECTION_STRENGTH_RANGE = [0, 1];
+
+const WET_REFLECTOR_SHADER = {
+  ...Reflector.ReflectorShader,
+  vertexShader: Reflector.ReflectorShader.vertexShader
+    .replace(
+      'varying vec4 vUv;',
+      'varying vec4 vUv;\n\t\tvarying vec2 vSurfaceUv;'
+    )
+    .replace(
+      'vUv = textureMatrix * vec4( position, 1.0 );',
+      'vUv = textureMatrix * vec4( position, 1.0 );\n\t\t\tvSurfaceUv = uv;'
+    ),
+  fragmentShader: Reflector.ReflectorShader.fragmentShader
+    .replace(
+      'varying vec4 vUv;',
+      `varying vec4 vUv;
+      varying vec2 vSurfaceUv;
+      uniform sampler2D uRoughnessMap;
+      uniform float uWetStrength;
+      uniform vec2 uTexelSize;
+      uniform float uBlurRadius;`
+    )
+    .replace(
+      'vec4 base = texture2DProj( tDiffuse, vUv );\n\t\t\tgl_FragColor = vec4( blendOverlay( base.rgb, color ), 1.0 );',
+      `vec2 blurStep = uTexelSize * uBlurRadius * vUv.w;
+      vec3 reflection = texture2DProj( tDiffuse, vUv ).rgb * 0.4;
+      reflection += texture2DProj( tDiffuse, vUv + vec4( blurStep.x, 0.0, 0.0, 0.0 ) ).rgb * 0.15;
+      reflection += texture2DProj( tDiffuse, vUv - vec4( blurStep.x, 0.0, 0.0, 0.0 ) ).rgb * 0.15;
+      reflection += texture2DProj( tDiffuse, vUv + vec4( 0.0, blurStep.y, 0.0, 0.0 ) ).rgb * 0.15;
+      reflection += texture2DProj( tDiffuse, vUv - vec4( 0.0, blurStep.y, 0.0, 0.0 ) ).rgb * 0.15;
+      float surfaceRoughness = texture2D( uRoughnessMap, vSurfaceUv ).r;
+      float wetMask = 1.0 - smoothstep( 0.34, 0.72, surfaceRoughness );
+      gl_FragColor = vec4( blendOverlay( reflection, color ), wetMask * uWetStrength );`
+    ),
 };
 
 function createSurfaceMaps() {
@@ -94,6 +136,22 @@ export function getDefaultEnvironmentMaterialSettings() {
   return { ...MATERIAL_SETTINGS_DEFAULTS };
 }
 
+export function clampEnvironmentReflectionSettings(settings = {}) {
+  const strength = Number(settings.strength);
+  return {
+    enabled: settings.enabled === undefined
+      ? REFLECTION_SETTINGS_DEFAULTS.enabled
+      : Boolean(settings.enabled),
+    strength: Number.isFinite(strength)
+      ? Math.max(REFLECTION_STRENGTH_RANGE[0], Math.min(REFLECTION_STRENGTH_RANGE[1], strength))
+      : REFLECTION_SETTINGS_DEFAULTS.strength,
+  };
+}
+
+export function getDefaultEnvironmentReflectionSettings() {
+  return { ...REFLECTION_SETTINGS_DEFAULTS };
+}
+
 export function clampEnvironmentExposure(value) {
   return Math.max(EXPOSURE_MIN, Math.min(EXPOSURE_MAX, Number(value) || 1));
 }
@@ -110,6 +168,7 @@ export class GameEnvironmentRenderer {
     this.width = 1;
     this.height = 1;
     this.materialSettings = getDefaultEnvironmentMaterialSettings();
+    this.reflectionSettings = getDefaultEnvironmentReflectionSettings();
 
     this.renderer = new WebGLRenderer({
       canvas,
@@ -170,6 +229,27 @@ export class GameEnvironmentRenderer {
     this.ground.position.y = -10;
     this.ground.receiveShadow = true;
     this.scene.add(this.ground);
+
+    this.reflectiveFloorGeometry = new PlaneGeometry(180, 130);
+    this.reflectiveFloorGeometry.rotateX(-Math.PI / 2);
+    this.reflectiveFloor = new Reflector(this.reflectiveFloorGeometry, {
+      color: '#818a68',
+      textureWidth: 512,
+      textureHeight: 512,
+      multisample: 0,
+      shader: WET_REFLECTOR_SHADER,
+    });
+    this.reflectiveFloor.position.y = -9.5;
+    this.reflectiveFloor.material.transparent = true;
+    this.reflectiveFloor.material.depthWrite = false;
+    this.reflectiveFloor.material.uniforms.uRoughnessMap = { value: this.surfaceMaps.roughness };
+    this.reflectiveFloor.material.uniforms.uWetStrength = { value: this.reflectionSettings.strength };
+    this.reflectiveFloor.material.uniforms.uTexelSize = {
+      value: new Vector2(1 / 512, 1 / 512),
+    };
+    this.reflectiveFloor.material.uniforms.uBlurRadius = { value: 3.5 };
+    this.reflectiveFloor.visible = this.reflectionSettings.enabled;
+    this.scene.add(this.reflectiveFloor);
 
     this.hillGeometry = new SphereGeometry(1, 80, 56);
     this.hillGeometry.setAttribute('uv2', this.hillGeometry.attributes.uv);
@@ -264,6 +344,17 @@ export class GameEnvironmentRenderer {
     return { ...this.materialSettings };
   }
 
+  setReflectionSettings(settings) {
+    this.reflectionSettings = clampEnvironmentReflectionSettings({
+      ...this.reflectionSettings,
+      ...settings,
+    });
+    this.reflectiveFloor.visible = this.reflectionSettings.enabled;
+    this.reflectiveFloor.material.uniforms.uWetStrength.value = this.reflectionSettings.strength;
+    this.render();
+    return { ...this.reflectionSettings };
+  }
+
   setMap(map) {
     this.groundMaterial.color.set(map.ground[1]);
     this.hillMaterials[0].color.set(map.land);
@@ -295,6 +386,8 @@ export class GameEnvironmentRenderer {
     this.pmremGenerator.dispose();
     this.groundGeometry.dispose();
     this.groundMaterial.dispose();
+    this.reflectiveFloorGeometry.dispose();
+    this.reflectiveFloor.dispose();
     this.hillGeometry.dispose();
     this.hillMaterials.forEach((material) => material.dispose());
     Object.values(this.surfaceMaps).forEach((texture) => texture.dispose());
